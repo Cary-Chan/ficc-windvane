@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FICC风向台 — 中国金融市场交易规则、策略逻辑与风控体系全景主页</title>
+  <link rel="stylesheet" href="assets/style.css?v=20261229" />
+</head>
+<body>
+  <div id="navSlot"></div>
+
+  <main class="tw-main">
+    <div class="container stack-3">
+      <!-- 顶部主标题行 (Tickwind 风格: 标题 + 日期/版本元信息) -->
+      <section id="overview">
+        <div class="tw-page-header">
+          <div class="tw-page-title-row">
+            <h1 class="tw-h1">中国金融市场交易全景</h1>
+            <span class="tw-date-meta tabular">2026 现行规则校准版 · FICC / 衍生品 / 跨境</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="tw-badge teal">6 大独立专页</span>
+            <span class="tw-badge violet">含 414 项债券多因子量化研究</span>
+          </div>
+        </div>
+
+        <!-- 1. 连通 3 列核心概览条 (复刻 Tickwind 3-Col Index Strip) -->
+        <div class="tw-strip-wrap tw-strip-3" id="homeMetricStrip"></div>
+      </section>
+
+      <!-- 2. 双列状态仪表卡 (复刻 Tickwind 恐贪 / 市场情绪双卡) -->
+      <section class="tw-grid-2">
+        <div class="tw-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:13.5px;font-weight:700;">风控治理闭环度</span>
+              <span class="tabular" style="font-size:18px;font-weight:800;color:var(--emerald);">3 阶段全覆盖</span>
+              <span class="tw-badge teal">硬控 + 独立估值</span>
+            </div>
+            <a href="#risk-lifecycle" style="font-size:12px;font-weight:600;">风控闭环 →</a>
+          </div>
+          <div class="tw-gauge-bar" aria-hidden="true">
+            <span class="tw-gauge-dot" style="left:86%;"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;">
+            <span>事前毫秒级硬拦截</span>
+            <span>事中实时敞口 / 熔断</span>
+            <span>事后 IPV / 压测 / TR 报送</span>
+          </div>
+        </div>
+
+        <div class="tw-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:13.5px;font-weight:700;">2026 市场开放与法治锚点</span>
+              <span class="tw-badge amber">最新落地</span>
+            </div>
+            <a href="crossborder.html" style="font-size:12px;font-weight:600;">跨境专页 →</a>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;" class="tabular">
+            <span><span style="color:var(--text-muted);">互换通</span> <strong style="color:var(--emerald);">450亿/日</strong></span>
+            <span><span style="color:var(--text-muted);">外汇夜盘</span> <strong>至 03:00</strong></span>
+            <span><span style="color:var(--text-muted);">衍生品净资本</span> <strong style="color:var(--violet);">≥ 5亿元</strong></span>
+            <span><span style="color:var(--text-muted);">险资黄金</span> <strong style="color:var(--amber);">≤ 1%</strong></span>
+          </div>
+          <div class="tw-gauge-bar" style="background:linear-gradient(90deg,#2563eb 0%,#009588 55%,#7c3aed 100%);" aria-hidden="true">
+            <span class="tw-gauge-dot" style="left:78%;"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 热点新政横向胶囊条 (复刻 Tickwind 热点话题 Strip) -->
+      <section class="tw-pill-strip" id="hotPolicyStrip"></section>
+
+      <!-- 4. 六大核心业务与量化专页入口卡片 (复刻 Tickwind Featured Cards + Sparkline) -->
+      <section style="margin-top:18px;">
+        <div class="tw-sec-head">
+          <h2 class="tw-sec-title">六大交易业务与量化专页 <span class="tw-badge teal">点击进入各领域详述</span></h2>
+          <span style="font-size:12px;color:var(--text-muted);">新增「债券多因子投资」专页，与债券、外汇、贵金属、衍生品、跨境交易并行展示</span>
+        </div>
+        <div class="tw-grid-6" id="domainCardsGrid"></div>
+      </section>
+
+      <!-- 5. 10 家权威监管与基础设施脉搏条 (复刻 Tickwind 板块脉搏) -->
+      <section class="tw-card" id="regulators">
+        <div class="tw-sec-head">
+          <h2 class="tw-sec-title">中国监管机构与金融基础设施脉搏 <span class="tw-badge muted tabular">10 家官网</span></h2>
+          <a class="tw-sec-more" href="#references">完整制度索引 →</a>
+        </div>
+        <div class="tw-pulse-grid" id="regulatorPulseGrid"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+          配套清算与场内基础设施：<strong>上海清算所（SHCH）</strong> · <strong>上海黄金交易所（SGE）</strong> · <strong>上海期货交易所（SHFE）</strong> · <strong>中国金融期货交易所（CFFEX）</strong>
+        </div>
+      </section>
+
+      <!-- 6. 2026 政策与规则演化简报 (复刻 Tickwind 盘前晨报卡片) -->
+      <section class="tw-card">
+        <div class="tw-sec-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:15px;">✦</span>
+            <h2 class="tw-sec-title" style="margin:0;">中国金融市场 2024–2026 关键制度演进简报</h2>
+            <span class="tw-badge violet">现行规章校准</span>
+          </div>
+          <span class="tw-date-meta tabular">覆盖人行 / 外管 / 证监会 / 金监总局 / 交易所</span>
+        </div>
+        <div id="policyBriefBody"></div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-faint);">
+          注：本简报综合自中国货币网、中债登、交易商协会、人民银行、外管局、银行业协会、证券业协会、证监会及沪深交易所公开制度文件。
+        </div>
+      </section>
+
+      <!-- 7. 端到端交易与风控架构图 (可点击跳转至对应专页) -->
+      <section class="tw-card">
+        <div class="tw-sec-head">
+          <h2 class="tw-sec-title">多资产交易与风控端到端架构（点击模块直达对应专页）</h2>
+          <span class="tw-badge blue">交互式架构图</span>
+        </div>
+        <div class="tw-arch-wrap">
+          <svg viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="多资产端到端架构图">
+            <defs>
+              <marker id="tw-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+              <marker id="tw-arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+              </marker>
+            </defs>
+
+            <!-- 顶层：监管与自律 -->
+            <g class="svg-node" onclick="location.hash='#references'">
+              <rect x="10" y="8" width="940" height="56" rx="12" fill="var(--teal-soft)" stroke="var(--teal-border)" stroke-width="1.3"/>
+              <text x="26" y="30" font-size="12.5" font-weight="700" fill="var(--teal-text)">监管与自律层（点击查看 10 家权威官网及 2024–2026 核心规章）</text>
+              <text x="26" y="50" font-size="11.3" fill="var(--text-secondary)">PBOC（货币/银行间/13号令） · SAFE（外汇展业/资金池/QFI） · CSRC/SAC（2026衍生品新规/交易商分层） · NFRA/CBA（新资本办法/金规15号） · NAFMII（自律/主协议）</text>
+            </g>
+
+            <line x1="160" y1="64" x2="160" y2="92" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#tw-arrow)"/>
+            <line x1="640" y1="64" x2="640" y2="92" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#tw-arrow)"/>
+
+            <!-- 1. 市场基础设施 -->
+            <g class="svg-node" onclick="location.href='bonds.html'">
+              <rect x="10" y="94" width="218" height="172" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <rect x="10" y="94" width="218" height="30" rx="12" fill="#2563eb"/>
+              <text x="22" y="114" font-size="12" font-weight="700" fill="#ffffff">1. 市场场所与基础设施</text>
+              <text x="22" y="144" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 债券与本外币（点击进入）</text>
+              <text x="30" y="161" font-size="11" fill="var(--text-muted)">CFETS / CCDC / SHCH / 沪深所</text>
+              <text x="22" y="185" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 贵金属与场内衍生品</text>
+              <text x="30" y="202" font-size="11" fill="var(--text-muted)">SGE / SHFE / CFFEX / LBMA</text>
+              <text x="22" y="226" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 跨境互联与支付网络</text>
+              <text x="30" y="243" font-size="11" fill="var(--text-muted)">债券通 / 互换通 / CMU / CIPS</text>
+            </g>
+
+            <line x1="228" y1="180" x2="258" y2="180" stroke="#64748b" stroke-width="1.5" marker-end="url(#tw-arrow)"/>
+
+            <!-- 2. 策略与交易执行 -->
+            <g class="svg-node" onclick="location.href='derivatives.html'">
+              <rect x="260" y="94" width="214" height="172" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <rect x="260" y="94" width="214" height="30" rx="12" fill="#009588"/>
+              <text x="272" y="114" font-size="12" font-weight="700" fill="#ffffff">2. 策略逻辑与执行引擎</text>
+              <text x="272" y="144" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 宏观久期 / 汇率 / 黄金配置</text>
+              <text x="272" y="169" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 电子做市（e-FX / 基准做市）</text>
+              <text x="272" y="194" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 跨市 / 期现 / 波动率套利</text>
+              <text x="272" y="219" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 动态复制与企业风险中性套保</text>
+              <text x="272" y="247" font-size="10.8" fill="var(--text-muted)">内嵌 RWA 资本优化与程序化报备</text>
+            </g>
+
+            <line x1="474" y1="164" x2="504" y2="164" stroke="#64748b" stroke-width="1.5" marker-end="url(#tw-arrow)"/>
+            <line x1="504" y1="200" x2="474" y2="200" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#tw-arrow-rose)"/>
+            <text x="490" y="216" font-size="9.5" font-weight="600" text-anchor="middle" fill="#e11d48">硬控</text>
+            <text x="490" y="228" font-size="9.5" font-weight="600" text-anchor="middle" fill="#e11d48">拦截</text>
+
+            <!-- 3. 全生命周期风控 -->
+            <g class="svg-node" onclick="location.hash='#risk-lifecycle'">
+              <rect x="506" y="94" width="218" height="172" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <rect x="506" y="94" width="218" height="30" rx="12" fill="#e11d48"/>
+              <text x="518" y="114" font-size="12" font-weight="700" fill="#ffffff">3. 事前 / 事中 / 事后风控</text>
+              <text x="518" y="144" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 事前 Pre-trade 毫秒硬控</text>
+              <text x="526" y="161" font-size="11" fill="var(--text-muted)">准入/偏离度/制裁/5亿/1%红线</text>
+              <text x="518" y="185" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 事中 Intra-day 实时聚合</text>
+              <text x="526" y="202" font-size="11" fill="var(--text-muted)">DV01/NOP/Greeks/追保/熔断</text>
+              <text x="518" y="226" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 事后 Post-trade 独立核算</text>
+              <text x="526" y="243" font-size="11" fill="var(--text-muted)">每日独立估值 IPV / PnL / VaR</text>
+            </g>
+
+            <line x1="724" y1="180" x2="752" y2="180" stroke="#64748b" stroke-width="1.5" marker-end="url(#tw-arrow)"/>
+
+            <!-- 4. 清算担保品与报送 -->
+            <g class="svg-node" onclick="location.href='crossborder.html'">
+              <rect x="754" y="94" width="196" height="172" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <rect x="754" y="94" width="196" height="30" rx="12" fill="#7c3aed"/>
+              <text x="766" y="114" font-size="12" font-weight="700" fill="#ffffff">4. 清算担保品与监管报送</text>
+              <text x="766" y="144" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 同步交收与跨境集中清算</text>
+              <text x="774" y="161" font-size="11" fill="var(--text-muted)">DVP / PVP / CLS / 跨境 CCP</text>
+              <text x="766" y="185" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 担保品与终止净额结算</text>
+              <text x="774" y="202" font-size="11" fill="var(--text-muted)">质押篮子 / VM+IM / Netting</text>
+              <text x="766" y="226" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 全链路穿透报送</text>
+              <text x="774" y="243" font-size="11" fill="var(--text-muted)">衍生品 TR / SAFE / PBOC 留痕</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 8. 六大业务与量化场景横向对比矩阵 -->
+      <section class="tw-card">
+        <div class="tw-sec-head">
+          <h2 class="tw-sec-title">六大业务与量化场景核心特征横向对比矩阵</h2>
+          <span style="font-size:12px;color:var(--text-muted);">点击首列场景名称直达独立专页</span>
+        </div>
+        <div class="tw-table-wrap" id="homeMatrixTable"></div>
+      </section>
+
+      <!-- 9. 全生命周期风控闭环 (3-Col Bento 布局) -->
+      <section id="risk-lifecycle" style="margin-top:18px;">
+        <div class="tw-sec-head">
+          <h2 class="tw-sec-title">全生命周期统一风控闭环 <span class="tw-badge rose">事前 · 事中 · 事后</span></h2>
+          <span style="font-size:12px;color:var(--text-muted);">对标新资本办法、金规〔2025〕15 号、人行 13 号令与 2026 衍生品新规</span>
+        </div>
+        <div class="tw-grid-3" id="homeLifecycleGrid"></div>
+      </section>
+
+      <!-- 10. 权威官方网站与核心法规详表 -->
+      <section class="tw-card" id="references">
+        <div class="tw-sec-head">
+          <h2 class="tw-sec-title">权威官方网站与 2024–2026 核心制度索引</h2>
+          <span class="tw-badge muted">点击直达官网原文</span>
+        </div>
+        <div class="tw-table-wrap" id="homeReferencesTable"></div>
+      </section>
+
+      <!-- 11. 底部 4 列快速直达目录 (复刻 Tickwind SEO Directory Grid) -->
+      <section style="padding-top:16px;border-top:1px solid var(--border);margin-top:20px;">
+        <div class="tw-sec-head">
+          <div>
+            <h2 class="tw-sec-title">FICC风向台 —— 专题直达目录</h2>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">按业务场景与风控主题一键跳转至对应独立专页，支持持续按模块扩充细节。</div>
+          </div>
+        </div>
+        <div class="tw-grid-4" id="homeDirectoryGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footerSlot"></div>
+
+  <!-- 数据层：主页加载总体数据 + 6 个独立领域模块（支撑全站跨页即时搜索与卡片统计） -->
+  <script src="data/overview.js?v=20261229"></script>
+  <script src="data/bonds.js?v=20261229"></script>
+  <script src="data/bond_multifactor.js?v=20261229"></script>
+  <script src="data/fx.js?v=20261229"></script>
+  <script src="data/metals.js?v=20261229"></script>
+  <script src="data/derivatives.js?v=20261229"></script>
+  <script src="data/crossborder.js?v=20261229"></script>
+  <!-- 共享渲染与交互引擎 -->
+  <script src="assets/app.js?v=20261229"></script>
+  <script>window.FICC_APP.initHome();</script>
+</body>
+</html>

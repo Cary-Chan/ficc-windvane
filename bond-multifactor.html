@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>债券多因子投资 — FICC风向台（414项因子字典 · 实盘落库 · AKQuant 回测与 Alpha 验证）</title>
+  <link rel="stylesheet" href="assets/style.css?v=20261229" />
+  <style>
+    .bmf-filter-bar {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr 1fr 0.75fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .bmf-input, .bmf-select {
+      height: 35px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+      width: 100%;
+    }
+    .bmf-input:focus, .bmf-select:focus {
+      border-color: var(--teal);
+      background: var(--bg-card);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+    .bmf-factor-row.expanded td { background: var(--teal-soft) !important; }
+    .bmf-detail-box, .bmf-mcp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .bmf-detail-k {
+      font-size: 11.2px;
+      font-weight: 750;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .bmf-detail-v {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .bmf-svg-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .bmf-svg-card svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    .bmf-verdict-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 960px) {
+      .bmf-filter-bar { grid-template-columns: 1fr 1fr; }
+      .bmf-verdict-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="navSlot"></div>
+
+  <main class="tw-main">
+    <div class="container stack-4">
+      <!-- 面包屑 + 页头 -->
+      <section>
+        <div class="tw-breadcrumb">
+          <a href="index.html">总览主页</a>
+          <span>/</span>
+          <span>债券多因子投资</span>
+        </div>
+        <div class="tw-page-header">
+          <div>
+            <div class="tw-page-title-row">
+              <h1 class="tw-h1">02 · 债券多因子投资</h1>
+              <span class="tw-date-meta">Bond Multi-Factor Quant &amp; AKQuant Empirical Lab</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--text-muted);max-width:920px;">
+              完整呈现重构后的 <strong>414 项债券标准因子全景字典与 MCP 数据源口径</strong>，并融合<strong>光大证券多因子三部曲（Alpha 1.0）</strong>、<strong>华泰证券《固收量化入门指南》五大工程</strong>与<strong>国泰海通三维择时框架</strong>，在 67,023 条实盘 SQLite 数据与 AKQuant 0.4.31 引擎上完成从清洗、筛选、四大算法模型到常用 Benchmark Alpha 显著性检验的全链路实证。
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <a class="tw-pill-btn primary" style="height:28px;font-size:12px;" href="bond-ai-huatai.html" title="打开《多维金融信息与中国国债收益率的可预测性》实时预测与实证可视化看板">📈 实证可视化与实时预测 ↗</a>
+            <a class="tw-pill-btn" style="height:28px;font-size:12px;border-color:var(--teal);color:var(--teal-text);" href="bond-yield-predictability-paper.html" title="打开《多维金融信息与中国国债收益率的可预测性》定稿 A4 学术期刊 PDF 稿">📄 定稿论文 PDF 稿 ↗</a>
+            <span class="tw-badge violet">414 项标准因子</span>
+            <span class="tw-badge teal">139,753 条实盘落库</span>
+            <span class="tw-badge blue">AKQuant 0.4.31</span>
+          </div>
+        </div>
+
+        <!-- 4列核心 KPI 指标条 -->
+        <div class="tw-strip-wrap tw-strip-4" id="bmfMetricStrip"></div>
+      </section>
+
+      <!-- 主体 + 右侧粘性目录 -->
+      <div class="tw-subpage-grid">
+        <div class="stack-6" style="min-width:0;">
+
+          <!-- ==================== 模块一：414 项债券多因子全景字典 ==================== -->
+          <section id="bmf-sec-dictionary" class="stack-3">
+            <div class="tw-sec-head" style="margin-bottom:0;">
+              <h2 class="tw-pillar-title" style="margin:0;">
+                <span class="tw-pillar-dot" style="background:#7c3aed"></span>
+                <span>一、414 项债券多因子全景字典与 MCP 数据源口径映射</span>
+                <span class="tw-badge violet tabular">v2.xlsx 全量实时驱动</span>
+              </h2>
+            </div>
+
+            <!-- A/B/C/D 覆盖分级汇总卡 -->
+            <div class="tw-grid-4" id="bmfGradeSummary"></div>
+
+            <!-- 维度胶囊筛选条 + 多维检索框 -->
+            <div class="tw-card">
+              <div class="tw-pill-strip" id="bmfDimPills" style="box-shadow:none;border:none;padding:0 0 8px 0;"></div>
+              <div class="bmf-filter-bar">
+                <input id="bmfFactorSearch" class="bmf-input" type="text" placeholder="🔍 搜索因子ID / 名称 / 业务定义 / DM·AKTools·Tushare接口 / 研报出处..." />
+                <select id="bmfSubcatSelect" class="bmf-select"></select>
+                <select id="bmfGradeSelect" class="bmf-select"></select>
+                <select id="bmfRouteSelect" class="bmf-select"></select>
+                <select id="bmfPageSizeSelect" class="bmf-select">
+                  <option value="25">每页 25 条</option>
+                  <option value="50">每页 50 条</option>
+                  <option value="100">每页 100 条</option>
+                  <option value="9999">显示全部 414 条</option>
+                </select>
+              </div>
+              <div id="bmfFilterCount" style="margin-top:10px;font-size:12.2px;color:var(--text-muted);"></div>
+
+              <div class="tw-table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:92px;">标准ID</th>
+                      <th style="width:135px;">维度 / 二级分类</th>
+                      <th style="width:185px;">标准因子名称</th>
+                      <th>业务解释 / 统计口径</th>
+                      <th style="width:145px;">推荐主路由 / 研报</th>
+                      <th style="width:92px;">数据分级</th>
+                      <th style="width:92px;text-align:center;">完整口径</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bmfFactorTbody"></tbody>
+                </table>
+              </div>
+
+              <div id="bmfFactorPager" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;"></div>
+            </div>
+
+            <!-- MCP 接口能力矩阵折叠卡 -->
+            <article class="tw-kb-card">
+              <div class="tw-kb-head" onclick="this.parentElement.classList.toggle('open')">
+                <div>
+                  <div class="tw-kb-title-row">
+                    <span class="tw-kb-title">附表：三源 MCP 接口能力矩阵与路由优先级规范（Sheet 5 摘要）</span>
+                    <span class="tw-badge blue">DM · AKTools · Tushare</span>
+                  </div>
+                  <div class="tw-kb-summary">点击展开查看 DM MCP、AKTools (AKShare 1.20.82) 与 Tushare MCP 的实测覆盖边界与取数协议。</div>
+                </div>
+                <span class="tw-kb-chevron">▾</span>
+              </div>
+              <div class="tw-kb-body">
+                <div class="tw-table-wrap" id="bmfMcpMatrixWrap" style="margin-top:12px;"></div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ==================== 模块二：理论基石（股票多因子 → 债券固收量化） ==================== -->
+          <section id="bmf-sec-theory" class="stack-3">
+            <h2 class="tw-pillar-title" style="margin:0;">
+              <span class="tw-pillar-dot" style="background:#2563eb"></span>
+              <span>二、理论基石：从股票多因子（光大 Alpha 1.0）到债券固收量化（华泰五大工程）</span>
+            </h2>
+
+            <div class="tw-card">
+              <p style="margin-top:0;color:var(--text-secondary);">
+                经典股票多因子理论遵循 <strong>CAPM → Fama-French 三因子 → APT 套利定价 → 多因子模型（MFM）</strong> 的演进脉络（光大证券系列报告之一~三）；而债券市场因机构单笔成交体量巨大、宏观/货币政策驱动占主导、个券同涨同跌特征显著，不能机械照搬股票横截面选股，必须按华泰证券《固收量化入门指南》完成<strong>从“横截面选股”向“时间序列久期择时 + 相对价值轮动”的范式迁移</strong>：
+              </p>
+              <div class="tw-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:130px;">比较维度</th>
+                      <th>经典股票多因子（光大系列之一~三）</th>
+                      <th>中国债券多因子迁移（华泰五大工程 + 国泰海通三维）</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>核心定价方程与广度</strong></td>
+                      <td>横截面 MFM：<i>r<sub>i</sub></i> = Σ <i>β<sub>ij</sub> f<sub>j</sub></i> + <i>μ<sub>i</sub></i>；全市场 3,000~5,000 只股票，决策广度 <i>BR</i> 极大。</td>
+                      <td>时间序列久期利差：<i>y<sub>t→t+20</sub></i> = <i>r</i><sub>10Y+</sub> − <i>r</i><sub>1-3Y</sub> = <i>α</i> + <i>β</i>'<i>z<sub>t</sub></i> + <i>ε<sub>t</sub></i>；利率债为单一宏观时间序列，年化独立广度 <i>BR</i> ≈ 12。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>核心驱动因子来源</strong></td>
+                      <td>企业财报（估值/成长/质量）+ 价量技术（换手/波动/反转）+ 分析师一致预期；实证价量类在 Top 30 IR 中占比 2/3。</td>
+                      <td><strong>“五碗面”宏观体系</strong>：基本面（景气/信用/通胀）+ 资金政策面（DR001/DR007/OMO）+ 供需机构行为 + 估值曲线 + 交易结构动量。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>数据清洗与对齐难点</strong></td>
+                      <td>财报季频对齐、市值/行业中性化、横截面 <strong>MAD 去极值</strong>（3 × 1.4826 × MAD）+ Z-Score 标准化。</td>
+                      <td><strong>低频宏观点时可用日（PIT）严防未来函数</strong>（如社零/工业利润 2 月不发单月、中美利差 T-1 滞后），采用<strong>前滚因果 252 日 MAD 与 Z-Score</strong>（严禁全样本分位数）。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>统计检验与回归方法</strong></td>
+                      <td>月度横截面 <strong>Huber M-估计 IRLS 稳健回归（RLM）</strong>替代 OLS；Spearman Rank IC/IR + 5 分组单调性打分（总分 ≥ 3）+ IC 相关性矩阵去共线。</td>
+                      <td>时间序列 <strong>Huber RLM + Newey-West HAC 滞后自相关修正（lag=20）</strong>；滚动 12M Rank IC/IR + 因果 504 日分位数单调性 + 历史 IC 相关性剪枝（|<i>r</i>| &gt; 0.65）。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>因子加权与组合优化</strong></td>
+                      <td>光大 Alpha 1.0：Edward Qian <strong>动态滚动最大 IR 权重</strong> <i>v<sub>t</sub></i><sup>*</sup> = <i>s</i> Σ<sub>IC,<i>t</i></sub><sup>−1</sup> IC̄<sub><i>t</i></sub>（36M 滚动显著优于静态权重）。</td>
+                      <td>迁移为<strong>经济方向先验 + 协方差收缩动态 Max-IR</strong>（防小样本矩阵奇异），并与三维规则防抖、L2-Huber RLM 及非线性 ML 集成展开严格样本外赛马。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>风控与伪量化排雷</strong></td>
+                      <td>行业/市值暴露约束、换手率惩罚与双边冲击成本校验。</td>
+                      <td><strong>华泰四维排雷</strong>：① 零隐性未来函数；② 剥离单边债牛久期 Beta（CAPM Jensen's Alpha）；③ Leave-One-Year-Out 单年集中度校验；④ 2025-08-08 增值税新政结构断点验证。</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="tw-grid-2" style="margin-top:12px;">
+                <div class="tw-formula-box" style="margin-top:0;">
+                  <div class="tw-formula-label">光大稳健回归 Huber IRLS（抗债市赎回潮极端异常值）</div>
+                  <div class="tw-formula-math">b<sup>(t)</sup> = (X' W<sup>(t−1)</sup> X)<sup>−1</sup> X' W<sup>(t−1)</sup> y, &nbsp; w<sub>i</sub> = min(1, 1.345 · σ̂<sub>MAD</sub> / |e<sub>i</sub>|)</div>
+                </div>
+                <div class="tw-formula-box" style="margin-top:0;">
+                  <div class="tw-formula-label">光大 Alpha 1.0 债市迁移：收缩动态最大 IR 权重</div>
+                  <div class="tw-formula-math">v<sub>t</sub><sup>*</sup> = s · [(1−δ)Σ<sub>IC,t</sub> + δ·diag(Σ<sub>IC,t</sub>)]<sup>−1</sup> max(IC̄<sub>t</sub>, 0), &nbsp; IR = IC · √BR</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== 模块三：实盘数据落库、存储架构与清洗流水线 ==================== -->
+          <section id="bmf-sec-data" class="stack-3">
+            <h2 class="tw-pillar-title" style="margin:0;">
+              <span class="tw-pillar-dot" style="background:#009588"></span>
+              <span>三、实盘数据落库、存储位置与前滚 MAD 清洗流水线</span>
+            </h2>
+
+            <div class="tw-card stack-3">
+              <div class="tw-grid-3">
+                <div class="bmf-detail-box">
+                  <div class="bmf-detail-k" style="color:var(--teal-text);">STEP 1 · MCP 路由与分片拉取</div>
+                  <div class="bmf-detail-v">
+                    依据 <code>v2.xlsx</code> 路由规则，通过 <code>bond_quant/clients/{dm,ak,ts}_client.py</code> 并发拉取：<br/>
+                    • <strong>DM MCP</strong>：宏观 EDB、DR001/DR007/R001/R007/GC001、OMO、超储率；<br/>
+                    • <strong>AKShare 1.20.82</strong>：中债 8 条财富/净价/久期指数、中美国债曲线、Shibor、LPR、10Y 国债期货主力。
+                  </div>
+                </div>
+                <div class="bmf-detail-box">
+                  <div class="bmf-detail-k" style="color:var(--blue);">STEP 2 · 本地存储路径与四表架构</div>
+                  <div class="bmf-detail-v">
+                    全部实盘数据持久化落地于工作区 <strong>SQLite WAL 数据库</strong>：<br/>
+                    • <code>bond_quant/data/bond_quant.db</code>（9.2 MB，<strong>67,023 条实测</strong>）；<br/>
+                    • 四表设计：<code>factor_meta</code>、<code>raw_series</code>（主键幂等 UPSERT）、<code>sync_log</code>、<code>chunk_ledger</code>；<br/>
+                    • 导出宽表：<code>pit_daily_panel.csv</code>（2,245×63）与 <code>signals_multimodel.csv</code>。
+                  </div>
+                </div>
+                <div class="bmf-detail-box">
+                  <div class="bmf-detail-k" style="color:var(--violet);">STEP 3 · PIT 对齐与因果 MAD 清洗</div>
+                  <div class="bmf-detail-v">
+                    • <strong>发布日对齐</strong>：<code>avail_date = max(obs_date + pit_lag, publish_date)</code> 映射至首个交易日，仅向前 <code>ffill()</code>；美债 <code>US_10Y</code> 强制滞后 T-1 防跨时区泄露；<br/>
+                    • <strong>因果去极值</strong>：前滚 252 日 <code>Median ± 3×1.4826×MAD</code> 截尾 + 252 日前滚 Z-Score 标准化；缺失率 ≥20% 自动剔除（<code>F_EXCESS_RES</code> 34.0% 被自动剔除）。
+                  </div>
+                </div>
+              </div>
+
+              <article class="tw-kb-card">
+                <div class="tw-kb-head" onclick="this.parentElement.classList.toggle('open')">
+                  <div>
+                    <div class="tw-kb-title-row">
+                      <span class="tw-kb-title">查看全部 55 项实盘 SQLite 落库序列清单（53/55 已同步 · 67,023 条）</span>
+                      <span class="tw-badge teal tabular">bond_quant.db 实时审计</span>
+                    </div>
+                    <div class="tw-kb-summary">包含每个实盘因子的标准 ID、频率、PIT 滞后天数、MCP 数据源、精确条数及起止日期范围。</div>
+                  </div>
+                  <span class="tw-kb-chevron">▾</span>
+                </div>
+                <div class="tw-kb-body">
+                  <div class="tw-table-wrap" style="margin-top:12px;max-height:420px;overflow-y:auto;">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>落库代码</th><th>标准ID</th><th>指标名称</th><th>维度</th>
+                          <th>频率/PIT滞后</th><th>取数接口</th><th>实测行数</th><th>实盘日期区间</th>
+                        </tr>
+                      </thead>
+                      <tbody id="bmfDbInventoryTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== 模块四：单因子统计检验与筛选实证 ==================== -->
+          <section id="bmf-sec-screening" class="stack-3">
+            <h2 class="tw-pillar-title" style="margin:0;">
+              <span class="tw-pillar-dot" style="background:#d97706"></span>
+              <span>四、单因子统计检验、光大五维筛选与 IC 相关性去共线实证</span>
+            </h2>
+
+            <div class="tw-card stack-3">
+              <div class="tw-toolbar">
+                <div class="tw-segmented" id="bmfSfFilterBar"></div>
+                <span style="font-size:12px;color:var(--text-muted);">目标变量：未来 20 个交易日长短久期财富利差 <i>y<sub>t→t+20</sub></i> = <i>r</i><sub>10Y+</sub> − <i>r</i><sub>1-3Y</sub>（Newey-West lag=20 修正）</span>
+              </div>
+
+              <div class="tw-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>因子代码</th><th>指标与维度</th><th>RLM年化斜率</th><th>RLM / OLS t值</th>
+                      <th>均值IC (IC&gt;0%)</th><th>滚动 IR</th><th>Q5−Q1利差 (单调ρ)</th><th>光大评分</th><th>去共线筛选结论</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bmfSingleFactorTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="tw-callout teal">
+                <div class="tw-callout-title">两大关键实证发现（严格复现光大系列报告核心结论）</div>
+                <div>
+                  1. <strong>Huber RLM 稳健回归全面击败普通 OLS</strong>：在债市存在 2020-05 调整、2022-11 理财赎回潮等肥尾冲击下，<code>F_TFUT_MOM</code> 的 Newey-West <i>t</i> 值从 OLS 的 <strong>1.60</strong>（不显著）提升至 RLM 的 <strong>2.06</strong>（<i>p</i> = 0.043 显著！）；<code>F_RMB_LOAN</code> 从 2.49 升至 <strong>2.84</strong>（<i>p</i> = 0.0057）；<code>F_DR001_MA</code> 因果 5 分层收益呈完美单调（<code>+1.03% → +2.43% → +4.21% → +7.35% → +9.03%</code>，单调性 <i>ρ</i> = 1.00，Q5−Q1 利差高达 <strong>+8.00%/年</strong>）！<br/>
+                  2. <strong>反向经济假设纠偏警示（诚实披露）</strong>：原按“拥挤度反向见顶”假设构造的 <code>F_R001_VOL_REV</code> 实测 <i>t</i> = −3.85（<i>p</i> = 0.0002）、IR = −1.33，实证表明中国银行间市场 R001 隔夜成交放量在 20 日维度上本质是<strong>银行供给充裕与机构顺势加杠杆的强动量信号</strong>，而非逆向见顶指标。
+                </div>
+              </div>
+
+              <div class="bmf-svg-card" id="bmfSvgRlmAlpha"></div>
+
+              <article class="tw-kb-card">
+                <div class="tw-kb-head" onclick="this.parentElement.classList.toggle('open')">
+                  <div>
+                    <div class="tw-kb-title-row">
+                      <span class="tw-kb-title">Top 10 因子历史滚动 IC 相关性热力矩阵（|Corr| &gt; 0.65 共线性剪枝依据）</span>
+                      <span class="tw-badge rose">标红 = 高共线剔除</span>
+                    </div>
+                    <div class="tw-kb-summary">光大系列之二/三证明历史 IC 相关性矩阵比原始因子值更能识别预测冗余；本矩阵直接将 R001(与DR001相关+0.67)、TS_MACD(与T期货相关+0.67) 精准剪枝。</div>
+                  </div>
+                  <span class="tw-kb-chevron">▾</span>
+                </div>
+                <div class="tw-kb-body">
+                  <div class="tw-table-wrap" id="bmfIcHeatmap" style="margin-top:12px;"></div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== 模块五：四大算法预测模型与 AKQuant 回测结果 ==================== -->
+          <section id="bmf-sec-models" class="stack-3">
+            <h2 class="tw-pillar-title" style="margin:0;">
+              <span class="tw-pillar-dot" style="background:#0284c7"></span>
+              <span>五、四大算法预测模型原理与 AKQuant 0.4.31 久期轮动回测实证</span>
+            </h2>
+
+            <!-- 四大模型算法原理 Bento 卡 -->
+            <div class="tw-grid-2">
+              <div class="tw-card" style="border-top:3px solid #1d4ed8;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:14.5px;">模型 1：三维规则轮动（3日防抖）</strong>
+                  <span class="tw-badge blue">零参数基准</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text-secondary);margin:8px 0;">
+                  严格还原国泰海通三维框架（宏观预期 + 资金条件 + 交易结构等权投票），叠加实盘 3 日连续确认防抖滤网，彻底杜绝参数过拟合；年均切换从 10.4 次降至 <strong>6.7 次</strong>。
+                </p>
+                <div style="font-size:12px;color:var(--text-muted);" class="tabular">年化 <strong>6.45%</strong> · 回撤 <strong>-7.57%</strong> · Sharpe <strong>1.60</strong> · 税改后 <strong>+2.78%</strong></div>
+              </div>
+              <div class="tw-card" style="border-top:3px solid #009588;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:14.5px;">模型 2：光大动态 Max-IR（Alpha 1.0 债市版）</strong>
+                  <span class="tw-badge teal">风控最优</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text-secondary);margin:8px 0;">
+                  在严格外生 14 项核心池上，每月仅使用 <code>s+20 ≤ t</code> 过去 36M 滚动已实现 IC 协方差矩阵（收缩系数 δ=0.40）求解最优权重，样本外 Rank IC 高达 <strong>+0.0973</strong>（零前视）。
+                </p>
+                <div style="font-size:12px;color:var(--text-muted);" class="tabular">年化 <strong>5.89%</strong> · 回撤 <strong style="color:var(--teal-text);">-5.96%</strong> · Calmar <strong>0.99</strong> · 零费 Sharpe <strong>1.81</strong></div>
+              </div>
+              <div class="tw-card" style="border-top:3px solid #7c3aed;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:14.5px;">模型 3：滚动 L2-Huber RLM 利差回归</strong>
+                  <span class="tw-badge violet">线性回归</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text-secondary);margin:8px 0;">
+                  先将原始因子因果降维为 6 个正交经济复合维度（防维度灾难），滚动 36M 拟合 L2 惩罚 Huber IRLS 预测 20 日久期超额收益，±10bp 死区防抖调仓。
+                </p>
+                <div style="font-size:12px;color:var(--text-muted);" class="tabular">年化 <strong>7.20%</strong> · 回撤 <strong>-9.10%</strong> · Sharpe <strong>1.65</strong> · Beta <strong>0.88</strong></div>
+              </div>
+              <div class="tw-card" style="border-top:3px solid #e11d48;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:14.5px;">模型 4：非线性集成 Logistic + GBDT</strong>
+                  <span class="tw-badge rose">高Beta警示</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text-secondary);margin:8px 0;">
+                  50% L2-逻辑回归 + 50% 梯度提升决策树桩（配 V 型置信度 0.53/0.47）。虽录得最高名义收益 <strong>7.89%</strong>，但因自由截距学到“牛市常多”（长久期占比 96.2%），恰为华泰“高 Beta 假 Alpha”教科书反例！
+                </p>
+                <div style="font-size:12px;color:var(--text-muted);" class="tabular">年化 <strong>7.89%</strong> · 回撤 <strong>-8.98%</strong> · 对10Y+ Beta <strong>0.96</strong> · 换手仅 6 次</div>
+              </div>
+            </div>
+
+            <!-- 净值与回撤 + 分年度与单因子 IR 图 -->
+            <div class="bmf-svg-card" id="bmfSvgNav"></div>
+            <div class="bmf-svg-card" id="bmfSvgAnnual"></div>
+
+            <!-- 交互切换回测明细表 -->
+            <div class="tw-card stack-3">
+              <div class="tw-toolbar">
+                <div class="tw-segmented" id="bmfBtTabBar">
+                  <button class="tw-seg-btn active" data-bttab="summary">20 组全样本与费率敏感表</button>
+                  <button class="tw-seg-btn" data-bttab="annual">分年度收益率 (2020–2026)</button>
+                  <button class="tw-seg-btn" data-bttab="regime">2025-08-08 税改与前后半段</button>
+                  <button class="tw-seg-btn" data-bttab="weights">动态权重与最新实盘信号</button>
+                </div>
+                <span class="tw-badge teal">AKQuant 0.4.31 · NextClose() T+1 · 0 拒单</span>
+              </div>
+              <div id="bmfBtTabPanel"></div>
+            </div>
+          </section>
+
+          <!-- ==================== 模块六：常用 Benchmark 对比与 Alpha 终极结论 ==================== -->
+          <section id="bmf-sec-alpha" class="stack-3">
+            <h2 class="tw-pillar-title" style="margin:0;">
+              <span class="tw-pillar-dot" style="background:#e11d48"></span>
+              <span>六、常用 Benchmark 对比、Jensen's Alpha 检验与终极结论</span>
+            </h2>
+
+            <div class="tw-card stack-3">
+              <div class="tw-toolbar">
+                <div class="tw-segmented" id="bmfBenchTabBar">
+                  <button class="tw-seg-btn active" data-bench="BuyHold_NewComp">基准1：中债新综合财富</button>
+                  <button class="tw-seg-btn" data-bench="BuyHold_7_10Y">基准2：7-10年国债财富</button>
+                  <button class="tw-seg-btn" data-bench="EqualWeight_50_50">基准3：长短50/50等权</button>
+                  <button class="tw-seg-btn" data-bench="BuyHold_10Y_Plus">基准4：10Y+超长国债</button>
+                </div>
+                <span style="font-size:11.8px;color:var(--text-muted);">无风险利率锚 r<sub>f</sub> = 中债 1-3Y 短债财富 · Newey-West HAC 修正</span>
+              </div>
+
+              <div id="bmfBenchDesc" class="tw-callout teal" style="margin-top:0;"></div>
+
+              <div class="tw-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>多因子策略</th><th>年化主动超额</th><th>跟踪误差 TE</th><th>信息比率 IR</th>
+                      <th>主动超额 t / p</th><th>Jensen's Alpha</th><th>市场 Beta</th>
+                      <th>Alpha t / p</th><th>上行 / 下行捕获</th><th>年度胜率</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bmfAlphaTbody"></tbody>
+                </table>
+              </div>
+
+              <!-- 华泰四维排雷：Leave-One-Year-Out -->
+              <article class="tw-kb-card open">
+                <div class="tw-kb-head" onclick="this.parentElement.classList.toggle('open')">
+                  <div>
+                    <div class="tw-kb-title-row">
+                      <span class="tw-kb-title">华泰“防伪量化”排雷审计：逐年剔除（Leave-One-Year-Out）与前后半段稳健性</span>
+                      <span class="tw-badge rose">防单年行情集中</span>
+                    </div>
+                    <div class="tw-kb-summary">即使完全剔除 2024 超级债牛年，三维防抖（年化 4.47% / Sharpe 1.26）与动态 Max-IR（年化 4.16% / Sharpe 1.36）仍全部稳健盈利！</div>
+                  </div>
+                  <span class="tw-kb-chevron">▾</span>
+                </div>
+                <div class="tw-kb-body">
+                  <div class="tw-table-wrap" style="margin-top:12px;">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>策略 / 基准</th><th>剔除单年后年化区间</th><th>剔除单年后 Sharpe</th>
+                          <th>贡献最大年</th><th>前半段 (2020–2022)</th><th>后半段 (2023–2026)</th><th>排雷结论</th>
+                        </tr>
+                      </thead>
+                      <tbody id="bmfLoyoTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 明确终极结论三层卡片 -->
+              <div class="tw-callout red" style="border-left:4px solid var(--rose);">
+                <div class="tw-callout-title" style="font-size:14px;">🎯 终极量化结论：债券多因子投资是否真正获取了 Alpha？</div>
+                <div class="bmf-verdict-grid">
+                  <div class="bmf-detail-box" style="border-top:3px solid var(--emerald);">
+                    <div class="bmf-detail-k" style="color:var(--emerald);">结论 1 · 相对配置基准：显著正超额 ✓</div>
+                    <div class="bmf-detail-v">
+                      相对<strong>中债新综合（+4.06%）</strong>、<strong>7-10Y 国债（+4.46%）</strong>与<strong>50/50 等权（+5.12%）</strong>，核心多因子策略扣费后录得 <strong>+0.76% ~ +3.83%/年</strong> 稳定超额收益（年度胜率 <strong>5/7 ~ 6/7</strong>，IR 0.55~1.22，其中宏观维度对三大基准主动超额 <i>t</i> &gt; 2.03, <i>p</i> &lt; 0.05 统计显著）。
+                    </div>
+                  </div>
+                  <div class="bmf-detail-box" style="border-top:3px solid var(--amber);">
+                    <div class="bmf-detail-k" style="color:var(--amber);">结论 2 · 纯择时 Jensen's Alpha：正值但未达 5% 显著 ⚠️</div>
+                    <div class="bmf-detail-v">
+                      剥离久期 Beta 后，动态 Max-IR（对 7-10Y Alpha <strong>+0.78%/年</strong>，对 50/50 &amp; 10Y+ <strong>+0.42%/年</strong>；零费毛 Alpha <strong>+0.94%/年</strong>）与三维防抖均为正值，但受限于利率单一时间序列广度 <i>BR</i> ≈ 12/年（IR = IC · √<i>BR</i>），Newey-West <i>t</i> ∈ [0.12, 1.13]，尚未达 5% 统计显著；且 ML 模型高收益本质是 <strong>Beta = 0.96 驱动</strong>。
+                    </div>
+                  </div>
+                  <div class="bmf-detail-box" style="border-top:3px solid var(--teal);">
+                    <div class="bmf-detail-k" style="color:var(--teal-text);">结论 3 · 真实核心价值：凸性防回撤 Alpha ✓</div>
+                    <div class="bmf-detail-v">
+                      债券多因子真正兑现的是<strong>“不对称回撤控制 Alpha”</strong>：动态 Max-IR 对 10Y+ <strong>上行捕获 64.5% vs 下行捕获仅 46.5%（1.39x）</strong>，最大回撤大降 <strong>34.3%</strong>（-9.06% → -5.96%），Calmar 升至 <strong>0.99</strong>；在 2020 熊市、2022 赎回潮与 2025 税改后提供确定性防御。未来需叠加<strong>信用债/转债横截面选券</strong>扩容广度 <i>BR</i> 以获取高 <i>t</i> 值纯 Alpha！
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 跨页上一页 / 下一页 -->
+          <div class="tw-pager" id="domainPager"></div>
+        </div>
+
+        <!-- 右侧粘性大纲 TOC -->
+        <aside class="tw-aside-toc" aria-label="本页大纲">
+          <div class="tw-toc-title">本页导航</div>
+          <ul class="tw-toc-list">
+            <li><a class="tw-toc-link" href="#bmf-sec-dictionary" style="font-weight:700;color:var(--text-primary);">一、414项债券因子字典</a></li>
+            <li><a class="tw-toc-link" href="#bmf-sec-theory" style="font-weight:700;color:var(--text-primary);margin-top:4px;">二、股票→债券多因子理论</a></li>
+            <li><a class="tw-toc-link" href="#bmf-sec-data" style="font-weight:700;color:var(--text-primary);margin-top:4px;">三、实盘落库与MAD清洗</a></li>
+            <li><a class="tw-toc-link" href="#bmf-sec-screening" style="font-weight:700;color:var(--text-primary);margin-top:4px;">四、单因子检验与IC去共线</a></li>
+            <li><a class="tw-toc-link" href="#bmf-sec-models" style="font-weight:700;color:var(--text-primary);margin-top:4px;">五、四大算法与AKQuant回测</a></li>
+            <li><a class="tw-toc-link" href="#bmf-sec-alpha" style="font-weight:700;color:var(--text-primary);margin-top:4px;">六、Benchmark与Alpha结论</a></li>
+          </ul>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-muted);line-height:1.5;">
+            <strong>数据源与引擎：</strong><br/>
+            <code>v2.xlsx</code> (414项)<br/>
+            <code>bond_quant.db</code> (67,023条)<br/>
+            <code>AKQuant 0.4.31</code> (0拒单)
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="footerSlot"></div>
+
+  <script src="data/bond_multifactor.js"></script>
+  <script src="assets/app.js?v=20261229"></script>
+  <script src="assets/bond-multifactor.js"></script>
+  <script>
+    window.initBondMultifactorPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>衍生品交易专页 — FICC风向台</title>
+  <link rel="stylesheet" href="assets/style.css?v=20261229" />
+</head>
+<body>
+  <div id="navSlot"></div>
+
+  <main class="tw-main">
+    <div class="container stack-3">
+      <div>
+        <div class="tw-breadcrumb">
+          <a href="index.html">总览主页</a>
+          <span>/</span>
+          <span id="domainBreadcrumbName" style="color:var(--text-primary);font-weight:600;">衍生品交易</span>
+        </div>
+        <div class="tw-page-header" style="margin-bottom:8px;">
+          <div>
+            <div class="tw-page-title-row">
+              <h1 class="tw-h1" id="domainH1">04 · 衍生品交易</h1>
+              <span class="tw-date-meta" id="domainEnName">Listed & OTC Derivatives</span>
+            </div>
+            <div id="domainTagline" style="font-size:13px;color:var(--text-muted);margin-top:5px;"></div>
+          </div>
+          <a class="tw-pill-btn" href="index.html">← 返回总体主页</a>
+        </div>
+      </div>
+
+      <div class="tw-strip-wrap tw-strip-3" id="domainMetricStrip"></div>
+      <div class="tw-pill-strip" id="domainTagStrip"></div>
+
+      <div class="tw-subpage-grid">
+        <div class="stack-3">
+          <div class="tw-toolbar" id="domainToolbar"></div>
+          <div id="domainPillarsBody"></div>
+          <div class="tw-pager" id="domainPager"></div>
+        </div>
+
+        <aside class="tw-aside-toc">
+          <div class="tw-toc-title">本页目录</div>
+          <ul class="tw-toc-list" id="domainTocList"></ul>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11.8px;color:var(--text-muted);">
+            <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">单独扩充本页细节</div>
+            编辑 <code>data/derivatives.js</code> 即可持续追加奇异期权定价模型、SAC/NAFMII 协议条款、Greeks 限额表与 TR 报送字段。
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="footerSlot"></div>
+
+  <script src="data/derivatives.js?v=20261229"></script>
+  <script src="assets/app.js?v=20261229"></script>
+  <script>window.FICC_APP.initDomainPage(window.FICC_DOMAIN_DERIVATIVES);</script>
+</body>
+</html>

@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国金融市场 FICC、衍生品及跨境交易：业务规则、策略逻辑与风控体系知识库</title>
+  <style>
+    /* ==========================================================================
+       1. 设计变量与主题系统 (Light / Dark)
+       ========================================================================== */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #eef2f6;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+
+      --accent-teal: #0f766e;
+      --accent-teal-soft: #f0fdfa;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --accent-amber-border: #fde68a;
+      --accent-red: #b91c1c;
+      --accent-red-soft: #fef2f2;
+      --accent-red-border: #fecaca;
+      --accent-purple: #6d28d9;
+      --accent-purple-soft: #f5f3ff;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+
+      --sidebar-width: 276px;
+      --toc-width: 224px;
+      --header-height: 62px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #162032;
+      --bg-muted: #1e293b;
+      --bg-hover: #1f2937;
+      --border: #243247;
+      --border-strong: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --brand: #60a5fa;
+      --brand-hover: #93c5fd;
+      --brand-soft: rgba(59, 130, 246, 0.14);
+      --brand-border: rgba(96, 165, 250, 0.32);
+
+      --accent-teal: #2dd4bf;
+      --accent-teal-soft: rgba(45, 212, 191, 0.12);
+      --accent-amber: #fbbf24;
+      --accent-amber-soft: rgba(251, 191, 36, 0.12);
+      --accent-amber-border: rgba(251, 191, 36, 0.3);
+      --accent-red: #f87171;
+      --accent-red-soft: rgba(248, 113, 113, 0.12);
+      --accent-red-border: rgba(248, 113, 113, 0.3);
+      --accent-purple: #a78bfa;
+      --accent-purple-soft: rgba(167, 139, 250, 0.12);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       2. 基础样式与全局布局
+       ========================================================================== */
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 20px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.65;
+      font-size: 14.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* 顶部栏 */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 14px;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .version-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      white-space: nowrap;
+    }
+
+    /* 搜索框 */
+    .search-wrap {
+      flex: 1;
+      max-width: 460px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 88px 0 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--brand);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .search-meta {
+      position: absolute;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      display: none;
+      border: none;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .search-clear.visible { display: inline-block; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--brand);
+    }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      color: #fff;
+    }
+
+    .mobile-menu-btn { display: none; }
+
+    /* 三栏主体 */
+    .layout {
+      display: flex;
+      padding-top: var(--header-height);
+      min-height: 100vh;
+    }
+
+    /* 左侧导航栏 */
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 12px 32px;
+      z-index: 80;
+      transition: transform 0.22s ease;
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      margin: 2px 0;
+      border-radius: 7px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.12s, color 0.12s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .nav-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .nav-sublist {
+      padding-left: 24px;
+      margin: 2px 0 6px;
+    }
+
+    .nav-subitem {
+      display: block;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-left: 2px solid var(--border);
+      transition: all 0.12s;
+    }
+
+    .nav-subitem:hover {
+      color: var(--brand);
+      border-left-color: var(--brand);
+      text-decoration: none;
+    }
+
+    .sidebar-filter-box {
+      padding: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip:hover { border-color: var(--brand); color: var(--brand); }
+    .chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    /* 主内容区 */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      margin-right: var(--toc-width);
+      padding: 24px 32px 64px;
+      min-width: 0;
+      max-width: 1200px;
+    }
+
+    /* 右侧页内大纲 */
+    .toc-rail {
+      position: fixed;
+      top: var(--header-height);
+      right: 0;
+      bottom: 0;
+      width: var(--toc-width);
+      padding: 20px 14px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+      background: var(--bg-app);
+    }
+
+    .toc-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-left: 1px solid var(--border-strong);
+    }
+
+    .toc-link {
+      display: block;
+      padding: 4px 0 4px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      transition: all 0.12s;
+    }
+
+    .toc-link:hover, .toc-link.active {
+      color: var(--brand);
+      border-left-color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       3. 内容组件样式 (Hero, Cards, Tables, Tabs, Accordions, Formulas)
+       ========================================================================== */
+    .section {
+      margin-bottom: 36px;
+      scroll-margin-top: calc(var(--header-height) + 18px);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--brand-soft) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      max-width: 820px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* 板块头部 */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-title-group h2 {
+      margin: 0;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* 卡片容器 */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 架构图 SVG 容器 */
+    .arch-diagram-wrap {
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+
+    .arch-diagram-wrap svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+
+    .svg-clickable {
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .svg-clickable:hover { opacity: 0.85; }
+
+    /* 数据表格 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 680px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg-hover); }
+
+    /* 领域内切换 Tabs */
+    .domain-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 支柱分区 (规则 / 策略 / 风控) */
+    .pillar-block {
+      margin-bottom: 18px;
+    }
+
+    .pillar-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 10px;
+      padding-left: 10px;
+      border-left: 4px solid var(--brand);
+    }
+
+    .pillar-header.pillar-rules { border-left-color: #2563eb; }
+    .pillar-header.pillar-strategy { border-left-color: #0d9488; }
+    .pillar-header.pillar-risk { border-left-color: #dc2626; }
+
+    /* 可折叠知识卡片 */
+    .card-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kb-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .kb-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kb-card-head {
+      padding: 13px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .kb-card-head-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kb-card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .kb-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kb-card-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .kb-card-chevron {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+      font-size: 12px;
+    }
+
+    .kb-card.open .kb-card-chevron {
+      transform: rotate(180deg);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .kb-card-body {
+      display: none;
+      padding: 0 16px 15px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .kb-card.open .kb-card-body {
+      display: block;
+    }
+
+    .detail-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .detail-list li {
+      margin-bottom: 7px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+    .detail-list li strong {
+      color: var(--text-primary);
+    }
+
+    /* 标签系统 */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+    .tag-blue { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border); }
+    .tag-red { background: var(--accent-red-soft); color: var(--accent-red); border: 1px solid var(--accent-red-border); }
+    .tag-amber { background: var(--accent-amber-soft); color: var(--accent-amber); border: 1px solid var(--accent-amber-border); }
+    .tag-teal { background: var(--accent-teal-soft); color: var(--accent-teal); border: 1px solid rgba(15, 118, 110, 0.25); }
+    .tag-purple { background: var(--accent-purple-soft); color: var(--accent-purple); border: 1px solid rgba(109, 40, 217, 0.25); }
+    .tag-neutral { background: var(--bg-muted); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    /* 公式盒 */
+    .formula-box {
+      margin: 12px 0 4px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+    }
+
+    .formula-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .formula-math {
+      font-family: "Times New Roman", Cambria, Georgia, serif;
+      font-size: 15.5px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .frac-num {
+      border-bottom: 1px solid var(--text-primary);
+      padding: 0 4px 1px;
+      line-height: 1.25;
+    }
+    .frac-den {
+      padding: 1px 4px 0;
+      line-height: 1.25;
+    }
+
+    /* 提示 / 红线 Callout */
+    .callout {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .callout-red {
+      background: var(--accent-red-soft);
+      border-color: var(--accent-red-border);
+      color: var(--text-primary);
+    }
+    .callout-amber {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber-border);
+      color: var(--text-primary);
+    }
+    .callout-blue {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--text-primary);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      font-size: 12.5px;
+    }
+
+    .card-footer-meta {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 监管机构网格 */
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .reg-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reg-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reg-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+
+    .reg-role {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .reg-highlights {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* 全生命周期三列视图 */
+    .lifecycle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .lifecycle-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border-top: 4px solid var(--brand);
+    }
+    .lifecycle-col.phase-pre { border-top-color: #dc2626; }
+    .lifecycle-col.phase-intra { border-top-color: #d97706; }
+    .lifecycle-col.phase-post { border-top-color: #0d9488; }
+
+    .lifecycle-col h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+    .lifecycle-col .goal {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* 搜索高亮 */
+    mark.hl {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .empty-state.visible { display: block; }
+
+    /* 扩展指南 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 780px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    pre.code-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    /* 移动端遮罩 */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 70;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* 响应式适配 */
+    @media (max-width: 1280px) {
+      .toc-rail { display: none; }
+      .main { margin-right: 0; max-width: 100%; }
+    }
+
+    @media (max-width: 960px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 18px 16px 48px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .reg-grid { grid-template-columns: 1fr; }
+      .lifecycle-grid { grid-template-columns: 1fr; }
+      .version-pill { display: none; }
+    }
+
+    /* 打印 / 导出 PDF 优化 */
+    @media print {
+      .topbar, .sidebar, .toc-rail, .domain-toolbar, .btn, .sidebar-backdrop { display: none !important; }
+      .main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .kb-card-body { display: block !important; }
+      .kb-card, .panel, .reg-card { break-inside: avoid; box-shadow: none !important; }
+      body { background: #fff !important; color: #000 !important; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航与搜索栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn mobile-menu-btn" id="mobileMenuBtn" aria-label="展开导航">☰</button>
+      <div class="brand-logo">
+        <span class="brand-badge">FICC</span>
+        <span>中国金融市场交易规则、策略与风控知识库</span>
+      </div>
+      <span class="version-pill">2026 中国市场现行版</span>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="globalSearch"
+        class="search-input"
+        placeholder="全文检索：买断式逆回购 / 互换通 / 金规15号 / 绕道减持 / DV01..."
+        autocomplete="off"
+      />
+      <div class="search-meta">
+        <span id="searchStats"></span>
+        <button id="clearSearchBtn" class="search-clear">清除</button>
+        <span class="kbd" id="searchKbd">/</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn" id="toggleAllCardsBtn" title="一键展开或折叠所有详情卡片">全部折叠</button>
+      <button class="btn" id="extGuideBtn" title="查看数据驱动结构与扩展模板">＋ 扩展指南</button>
+      <button class="btn" id="themeToggleBtn" title="切换浅色 / 深色主题">🌙 深色</button>
+      <button class="btn" onclick="window.print()" title="打印或另存为 PDF">🖨️ 导出</button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-group">
+        <div class="nav-group-title">总览与监管基础设施</div>
+        <a class="nav-item active" href="#overview" data-section="overview">
+          <span class="nav-item-left"><span class="nav-dot" style="background:#1d4ed8"></span>全景架构与对比矩阵</span>
+        </a>
+        <a class="nav-item" href="#regulators" data-section="regulators">
+          <span class="nav-item-left"><span class="nav-dot" style="background:#0f766e"></span>中国监管与基础设施映射</span>
+          <span class="nav-count">10</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">五大核心交易场景</div>
+        <div id="domainNavList"></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">全生命周期风控与索引</div>
+        <a class="nav-item" href="#risk-lifecycle" data-section="risk-lifecycle">
+          <span class="nav-item-left"><span class="nav-dot" style="background:#dc2626"></span>事前 / 事中 / 事后风控闭环</span>
+        </a>
+        <a class="nav-item" href="#references" data-section="references">
+          <span class="nav-item-left"><span class="nav-dot" style="background:#6d28d9"></span>权威官网与核心法规索引</span>
+        </a>
+      </div>
+
+      <!-- 快捷标签筛选 -->
+      <div class="sidebar-filter-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;color:var(--text-primary);">快捷标签筛选</span>
+          <button id="resetFilterBtn" style="border:none;background:none;color:var(--brand);font-size:11.5px;cursor:pointer;padding:0;">重置</button>
+        </div>
+        <div class="filter-chips" id="filterChips"></div>
+      </div>
+    </aside>
+
+    <!-- 主内容区域 -->
+    <main class="main" id="mainContent">
+      <!-- 搜索无结果提示 -->
+      <div class="empty-state" id="emptyState">
+        <div style="font-size:28px;margin-bottom:8px;">🔎</div>
+        <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">未找到匹配的规则、策略或风控条目</div>
+        <div style="font-size:13px;">请尝试更换关键词或点击左侧“重置”清除标签筛选。</div>
+      </div>
+
+      <!-- Section 1: 全景概览 -->
+      <section class="section" id="overview">
+        <div class="hero">
+          <div class="hero-eyebrow">
+            <span>CN FICC & CROSS-BORDER FRAMEWORK</span>
+            <span>·</span>
+            <span>模块化数据驱动架构（支持持续扩容）</span>
+          </div>
+          <h1>债券、外汇、贵金属、衍生品及跨境交易全景知识库</h1>
+          <p>
+            面向金融机构资金业务（FICC）、做市与量化交易、跨境资管、风控合规及交易系统架构设计。结合截至 2026 年中国金融市场最新监管规章与基础设施实践，系统梳理业务规则、策略逻辑与事前/事中/事后风控体系。
+          </p>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-value">5 大场景</div>
+              <div class="kpi-label">债券 · 外汇 · 贵金属 · 衍生品 · 跨境</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">10 家官网</div>
+              <div class="kpi-label">PBOC / SAFE / CFETS / CCDC / NAFMII 等</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">3 维支柱</div>
+              <div class="kpi-label">交易业务规则 · 策略逻辑 · 全流程风控</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">JSON 驱动</div>
+              <div class="kpi-label">低耦合扩展，支持后续新增子模块与 SOP</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 端到端交互架构图 -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>一、中国金融市场多资产交易与风控端到端架构（点击模块快速跳转）</span>
+            <span class="tag tag-blue">交互式视图</span>
+          </div>
+          <div class="arch-diagram-wrap">
+            <svg viewBox="0 0 960 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="端到端架构图">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+                <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+                </marker>
+              </defs>
+
+              <!-- 顶层：监管与自律层 -->
+              <g class="svg-clickable" onclick="location.hash='#regulators'">
+                <rect x="14" y="10" width="932" height="58" rx="10" fill="var(--brand-soft)" stroke="var(--brand-border)" stroke-width="1.5"/>
+                <text x="30" y="32" font-size="12.5" font-weight="700" fill="var(--brand)">监管与自律层（点击查看 10 家权威官网映射）</text>
+                <text x="30" y="53" font-size="11.5" fill="var(--text-secondary)">PBOC（货币/银行间/13号令） · SAFE（外汇展业/资金池/QFI） · CSRC/SAC（2026衍生品新规/交易商分层） · NFRA/CBA（新资本办法/金规15号） · NAFMII（自律/主协议）</text>
+              </g>
+
+              <!-- 箭头：监管 -> 下游 -->
+              <line x1="150" y1="68" x2="150" y2="96" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+              <line x1="650" y1="68" x2="650" y2="96" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+              <!-- 模块1：场所与基础设施 -->
+              <g class="svg-clickable" onclick="location.hash='#bonds'">
+                <rect x="14" y="98" width="218" height="170" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.4"/>
+                <rect x="14" y="98" width="218" height="30" rx="10" fill="#1d4ed8"/>
+                <text x="26" y="118" font-size="12.5" font-weight="700" fill="#ffffff">1. 市场场所与行情基础设施</text>
+                <text x="26" y="148" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 境内债市与本外币</text>
+                <text x="34" y="165" font-size="11" fill="var(--text-muted)">CFETS / CCDC / SHCH / 沪深所</text>
+                <text x="26" y="188" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 贵金属与场内衍生品</text>
+                <text x="34" y="205" font-size="11" fill="var(--text-muted)">SGE / SHFE / CFFEX / LBMA</text>
+                <text x="26" y="228" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 跨境互联与支付网络</text>
+                <text x="34" y="245" font-size="11" fill="var(--text-muted)">债券通 / 互换通 / CMU / CIPS</text>
+              </g>
+
+              <!-- 箭头 1->2 -->
+              <line x1="232" y1="183" x2="262" y2="183" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+              <!-- 模块2：策略与执行引擎 -->
+              <g class="svg-clickable" onclick="location.hash='#derivatives'">
+                <rect x="264" y="98" width="212" height="170" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.4"/>
+                <rect x="264" y="98" width="212" height="30" rx="10" fill="#0f766e"/>
+                <text x="276" y="118" font-size="12.5" font-weight="700" fill="#ffffff">2. 策略引擎与交易执行</text>
+                <text x="276" y="148" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 宏观配置与久期/汇率择时</text>
+                <text x="276" y="172" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 电子做市与流动性聚合</text>
+                <text x="276" y="196" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 跨市 / 期现 / 波动率套利</text>
+                <text x="276" y="220" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 动态复制与企业实需套保</text>
+                <text x="276" y="248" font-size="10.8" fill="var(--text-muted)">支持 RWA 资本优化与程序化报备</text>
+              </g>
+
+              <!-- 箭头 2->3 -->
+              <line x1="476" y1="168" x2="506" y2="168" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+              <!-- 拦截反馈 3->2 -->
+              <line x1="506" y1="205" x2="476" y2="205" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arrow-red)"/>
+              <text x="480" y="221" font-size="10" fill="#dc2626">硬控拦截</text>
+
+              <!-- 模块3：全生命周期风控中枢 -->
+              <g class="svg-clickable" onclick="location.hash='#risk-lifecycle'">
+                <rect x="508" y="98" width="218" height="170" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.4"/>
+                <rect x="508" y="98" width="218" height="30" rx="10" fill="#b91c1c"/>
+                <text x="520" y="118" font-size="12.5" font-weight="700" fill="#ffffff">3. 事前 / 事中 / 事后风控</text>
+                <text x="520" y="148" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 事前 Pre-trade 硬拦截</text>
+                <text x="528" y="165" font-size="11" fill="var(--text-muted)">准入/额度/偏离度/制裁/5亿门槛</text>
+                <text x="520" y="188" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 事中 Intra-day 实时监测</text>
+                <text x="528" y="205" font-size="11" fill="var(--text-muted)">DV01/NOP/Greeks/追保/熔断</text>
+                <text x="520" y="228" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 事后 Post-trade 独立核算</text>
+                <text x="528" y="245" font-size="11" fill="var(--text-muted)">独立估值 IPV / PnL 归因 / VaR</text>
+              </g>
+
+              <!-- 箭头 3->4 -->
+              <line x1="726" y1="183" x2="754" y2="183" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+              <!-- 模块4：清算担保品与监管报送 -->
+              <g class="svg-clickable" onclick="location.hash='#crossborder'">
+                <rect x="756" y="98" width="190" height="170" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.4"/>
+                <rect x="756" y="98" width="190" height="30" rx="10" fill="#6d28d9"/>
+                <text x="768" y="118" font-size="12.5" font-weight="700" fill="#ffffff">4. 清算结算与合规报送</text>
+                <text x="768" y="148" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 同步交收与集中清算</text>
+                <text x="776" y="165" font-size="11" fill="var(--text-muted)">DVP / PVP / CLS / 跨境 CCP</text>
+                <text x="768" y="188" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 担保品与主协议净额</text>
+                <text x="776" y="205" font-size="11" fill="var(--text-muted)">质押券篮子 / VM+IM / Netting</text>
+                <text x="768" y="228" font-size="11.5" font-weight="600" fill="var(--text-primary)">• 全链路监管报送</text>
+                <text x="776" y="245" font-size="11" fill="var(--text-muted)">衍生品 TR / SAFE / PBOC 留痕</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 五大场景横向对比矩阵 -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>二、五大交易场景核心特征横向对比矩阵</span>
+            <span style="font-size:12px;font-weight:400;color:var(--text-muted);">点击首列场景名称直达详述</span>
+          </div>
+          <div class="table-wrap" id="comparisonMatrixContainer"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: 中国监管与基础设施全景映射 -->
+      <section class="section" id="regulators">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>中国金融市场监管机构与基础设施全景映射</h2>
+            <div class="section-subtitle">覆盖用户指定的 10 家核心官方网站及其 2024–2026 年关键制度落地脉络</div>
+          </div>
+          <span class="tag tag-teal">10 家权威官方源 + 4 家配套清算/交易所</span>
+        </div>
+        <div class="reg-grid" id="regulatorsGrid"></div>
+        <div class="callout callout-blue" style="margin-top:14px;">
+          <div class="callout-title">配套金融基础设施协同提示</div>
+          <div>实务落地中需与上述 10 家机构并行对接：<strong>上海清算所（SHCH，信用债托管及人民币 IRS/外汇 CCP 集中清算）</strong>、<strong>上海黄金交易所（SGE，现货/T+D/上海金/国际板）</strong>、<strong>上海期货交易所（SHFE，黄金/白银与国际化大宗期货）</strong>及<strong>中国金融期货交易所（CFFEX，国债/股指期货与期权）</strong>。</div>
+        </div>
+      </section>
+
+      <!-- Section 3-7: 五大核心业务场景 (动态渲染区) -->
+      <div id="domainsContainer"></div>
+
+      <!-- Section 8: 全生命周期统一风控闭环 -->
+      <section class="section" id="risk-lifecycle">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>全生命周期统一风控架构与系统落地清单</h2>
+            <div class="section-subtitle">对标《商业银行资本管理办法》、金规〔2025〕15 号、人行 13 号令及 2026 年衍生品新规构建事前/事中/事后闭环</div>
+          </div>
+          <span class="tag tag-red">事前硬控 · 事中实时 · 事后独立</span>
+        </div>
+        <div class="lifecycle-grid" id="lifecycleGrid"></div>
+
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-title">系统建设与制度落地优先级建议</div>
+          <div id="implementationPriorities"></div>
+        </div>
+      </section>
+
+      <!-- Section 9: 权威官网与核心法规索引 -->
+      <section class="section" id="references">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>权威官方网站与 2024–2026 核心法规索引</h2>
+            <div class="section-subtitle">点击直达官方政策原文发布渠道，便于合规复核与后续规则增量更新</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap" id="referencesTableContainer"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧页内大纲 -->
+    <aside class="toc-rail">
+      <div class="toc-title">本页目录</div>
+      <ul class="toc-list" id="tocList"></ul>
+    </aside>
+  </div>
+
+  <!-- 扩展指南弹窗 -->
+  <div class="modal-backdrop" id="extModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="extModalTitle">
+      <div class="modal-head">
+        <h3 id="extModalTitle">如何大幅度扩展本知识库细节（架构与数据模板）</h3>
+        <button class="btn" id="closeExtModalBtn">关闭 ✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;">
+          本网页采用<strong>“视图引擎与知识数据分离”</strong>的单文件模块化架构。所有内容集中定义在文件底部 <code>window.KB_DATA</code> 中，后续新增成百上千条业务细则、SOP、案例、参数表或新增第 6/7 个交易场景时，<strong>无需修改任何 HTML/CSS 结构</strong>，只需按以下 JSON 结构追加条目即可自动获得目录导航、Tab 分类、折叠展开、全文检索与标签筛选能力。
+        </p>
+        <h4 style="margin:14px 0 6px;color:var(--text-primary);">1. 向已有场景追加细节卡片（支持嵌套子表、公式与红线提示）</h4>
+        <pre class="code-block">{
+  id: "bonds-rule-new",
+  title: "新增细则标题（如：国债期货交割与 CTD 转换因子实务）",
+  summary: "一句话核心摘要，折叠状态下也清晰可见。",
+  tags: ["2026新规", "CFETS", "硬控红线"], // 自动接入左侧标签筛选
+  details: [
+    "&lt;strong&gt;核心规则：&lt;/strong&gt;支持富文本高亮与多条明细。",
+    "&lt;strong&gt;系统字段：&lt;/strong&gt;可详细列出风控口径、阈值与审批流程。"
+  ],
+  formula: { // 可选：公式渲染模块
+    label: "关键计算公式",
+    html: "IRR = ..."
+  },
+  subTable: { // 可选：嵌入任意明细参数表/折算率表/额度表
+    headers: ["维度", "监管标准", "系统拦截动作"],
+    rows: [["单券集中度", "≤ 发行规模 20%", "事前硬拦截"]]
+  },
+  callout: { // 可选：red / amber / blue 三级提示框
+    type: "red",
+    title: "合规红线",
+    text: "严禁通过抽屉协议变相突破杠杆上限。"
+  },
+  sources: [{ name: "中国货币网", url: "https://www.chinamoney.com.cn/chinese/" }],
+  updated: "2026-12"
+}</pre>
+        <h4 style="margin:14px 0 6px;color:var(--text-primary);">2. 扩展全新交易场景（如大宗商品 / 碳金融 / 司库管理）</h4>
+        <p style="margin:4px 0 8px;">只需在 <code>KB_DATA.domains</code> 数组中新增一个对象（含 <code>id</code>、<code>name</code>、<code>color</code>、<code>pillars.rules/strategy/risk</code>），左侧导航、右侧目录、横向渲染与搜索会自动生效。</p>
+        <h4 style="margin:14px 0 6px;color:var(--text-primary);">3. 超大规模扩展建议（当条目超过 500+ 条）</h4>
+        <p style="margin:4px 0 0;">若未来单文件超过数千行，只需将 <code>window.KB_DATA</code> 中的每个领域拆分到独立 JS 文件（如 <code>data/bonds.js</code>、<code>data/fx.js</code>）并在 <code>&lt;body&gt;</code> 末尾通过 <code>&lt;script src="..."&gt;</code> 引入，渲染引擎零改动即可平滑升级为多文件知识门户。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       4. 结构化知识数据层 (WINDOW.KB_DATA)
+       —— 后续增加细节只需在此数据区增删改对象，视图引擎自动渲染 ——
+       ========================================================================== -->
+  <script>
+    window.KB_DATA = {
+      /* ------------------------------------------------------------------------
+         A. 快捷筛选标签配置
+         ------------------------------------------------------------------------ */
+      quickFilterTags: [
+        "2025-2026新规",
+        "硬控红线",
+        "PBOC",
+        "SAFE",
+        "CFETS",
+        "CCDC",
+        "NAFMII",
+        "CBA/金监",
+        "CSRC/SAC",
+        "沪深交易所",
+        "跨境互联",
+        "公式与计量"
+      ],
+
+      /* ------------------------------------------------------------------------
+         B. 五大场景横向对比矩阵
+         ------------------------------------------------------------------------ */
+      comparisonMatrix: {
+        headers: ["业务场景", "中国核心场所", "主流品种", "计价与核心惯例", "清算结算机制", "核心风险与监管焦点"],
+        rows: [
+          {
+            domainId: "bonds",
+            name: "债券交易",
+            color: "#1d4ed8",
+            cells: [
+              "银行间（CFETS + CCDC/SHCH）、沪深交易所（+ CSDC）",
+              "现券、通用/三方/协议/买断式回购、债券借贷、标准远期",
+              "净价交易、全价结算；交易所统一按 1000 元面额计量",
+              "DVP 券款对付（CCDC/SHCH）、中登净额与三方担保品篮子",
+              "利率（DV01/KRD）、信用违约、违规代持/估值偏离、RWA 资本与账簿边界"
+            ]
+          },
+          {
+            domainId: "fx",
+            name: "外汇交易",
+            color: "#0f766e",
+            cells: [
+              "在岸 CFETS（9:30–次日3:00）；离岸 CNH/EBS/多银行平台",
+              "即期、远期、FX Swap、CCS、NDF、外汇期权",
+              "央行中间价+波幅管理、点值（Pip）、掉期点、联合假日滚动",
+              "上清所外汇 CCP、PVP 同步交收、CLS、双边全额",
+              "汇率净敞口（NOP）、赫斯塔特结算风险、错向风险、外汇展业合规"
+            ]
+          },
+          {
+            domainId: "metals",
+            name: "贵金属交易",
+            color: "#b45309",
+            cells: [
+              "上金所 SGE（主板/国际板）、上期所 SHFE、CFETS；国际 LBMA/COMEX",
+              "现货实盘、延期交收（T+D）、上海金、期货、询价掉期、黄金租借",
+              "人民币/克 vs 美元/金衡盎司；T+D 递延费；SGE 增值税政策差异",
+              "SGE/SHFE 中央清算、金库实物交割、LBMA 分配/未分配账户",
+              "金价+汇率复合敞口、租赁利率突变、长假跳空与 EFP 逼仓、险资 1% 红线"
+            ]
+          },
+          {
+            domainId: "derivatives",
+            name: "衍生品交易",
+            color: "#6d28d9",
+            cells: [
+              "场内（中金所、商品所、沪深所）；OTC（银行间 NAFMII、券商/期货 SAC）",
+              "国债/股指/商品期货与期权、IRS、CDS/CRMW、场外期权、收益互换",
+              "隐含波动率/基差报价；净资本 ≥ 5 亿元门槛与 RWA 约束",
+              "上清所/场内 CCP 或双边 NAFMII/SAC/ISDA + 保证金/履约保障",
+              "高阶 Greeks、模型风险/IPV、CCR/XVA、绕道减持红线与交易报告库 TR"
+            ]
+          },
+          {
+            domainId: "crossborder",
+            name: "跨境交易",
+            color: "#0369a1",
+            cells: [
+              "债券通（含离岸回购）、互换通（450亿/日）、沪深港通、QFI/QDII、FT 账户",
+              "北/南向债券、跨境 IRS、离岸点心债/中资美元债、国际化期货特定品种",
+              "多法域日历重叠、预提税与免税窗口、汇兑锁汇与掉期隐含利差",
+              "多级托管（CMU/代理行）、SHCH–OTC Clear 互联、CIPS + SWIFT ISO 20022",
+              "资本闭环与额度、AML/国际制裁、跨时区截汇、CNH 离岸流动性挤兑"
+            ]
+          }
+        ]
+      },
+
+      /* ------------------------------------------------------------------------
+         C. 中国 10 家核心监管机构与基础设施官网映射
+         ------------------------------------------------------------------------ */
+      regulators: [
+        {
+          abbr: "PBOC",
+          name: "中国人民银行",
+          role: "货币政策、银行间市场监管、跨境人民币与支付基础设施统筹",
+          url: "https://www.pbc.gov.cn/",
+          tags: ["PBOC", "2025-2026新规"],
+          highlights: "2024.10 创设常态化公开市场买断式逆回购并重启国债买卖；发布《银行间外汇市场管理规定》（人行令〔2025〕第13号，2026.02 施行）；联合印发《跨国公司本外币一体化资金池通知》（银发〔2025〕251号）；推进 CIPS、债券通离岸回购与互换通升级。"
+        },
+        {
+          abbr: "SAFE",
+          name: "国家外汇管理局",
+          role: "跨境资金流动、外汇市场监督执法、QFI/QDII 与外债宏观审慎",
+          url: "https://www.safe.gov.cn/safe/index.html",
+          tags: ["SAFE", "2025-2026新规"],
+          highlights: "落地银行外汇展业改革“1+6”体系与《尽职免责规定（试行）》；2025–2026 年全国推广本外币一体化资金池及一般跨国公司跨境资金集中运营；打通 QFI 与 CIBM 资金境内双向划转；定期批复 QDII 额度并依法查处银行间外汇违规。"
+        },
+        {
+          abbr: "CFETS",
+          name: "中国货币网（全国银行间同业拆借中心）",
+          role: "银行间本币、外汇、利率衍生品、黄金询价交易与定价基准平台",
+          url: "https://www.chinamoney.com.cn/chinese/",
+          tags: ["CFETS", "2025-2026新规"],
+          highlights: "银行间外汇夜盘延至次日 3:00 常态化；2026.02 公告《中国外汇市场准则（2025年修订版）》；2025.10.13 起“互换通”每日净限额提至 450 亿元；联合推出债券通离岸回购、修订通用回购规程与标准折算率细则；按月发布中欧共同分类目录绿色债清单。"
+        },
+        {
+          abbr: "CCDC",
+          name: "中央结算公司（中国债券信息网）",
+          role: "银行间债券一级托管结算、中债估值中心、中债担保品管理",
+          url: "https://www.chinabond.com.cn/",
+          tags: ["CCDC", "2025-2026新规"],
+          highlights: "承担国债/地方债/政金债/企业债一级托管与 DVP 结算；联合香港 CMU 落地债券通项下离岸债券回购；中债估值全价作为回购折算率、担保品盯市及《担保品违约处置业务指引（试行）》的核心公允价值基准。"
+        },
+        {
+          abbr: "NAFMII",
+          name: "中国银行间市场交易商协会",
+          role: "银行间债务融资工具与银行间场外衍生品自律管理",
+          url: "https://www.nafmii.org.cn/",
+          tags: ["NAFMII", "硬控红线"],
+          highlights: "常态化发布《典型违规情形专项提示》与年度自律处分通报，高压严打隐性代持、抽屉协议、出借债券账户、一二级合谋与利益输送；完善 NAFMII 衍生品主协议与变动保证金（VM）文本，衔接《期货和衍生品法》夯实终止净额结算效力。"
+        },
+        {
+          abbr: "CBA",
+          name: "中国银行业协会（协同国家金融监管总局）",
+          role: "银行业自律与实务规范、商业银行金融市场风控与险资试点协同",
+          url: "https://www.china-cba.net/",
+          tags: ["CBA/金监", "2025-2026新规"],
+          highlights: "配合《商业银行资本管理办法》（2024.01 实施，FRTB/SA-CCR/CVA）及《商业银行市场风险管理办法》（金规〔2025〕15号）落地；在 2025–2026 年金价高波动期频发贵金属/积存金风控提示；商业银行协同 2025 年险资投资黄金试点代理清算。"
+        },
+        {
+          abbr: "CSRC",
+          name: "中国证券监督管理委员会",
+          role: "证券期货与场外衍生品监管、交易所市场统筹",
+          url: "https://www.csrc.gov.cn/",
+          tags: ["CSRC/SAC", "2025-2026新规", "硬控红线"],
+          highlights: "2026.05 发布、2026.11.16 施行首部衍生品部门规章《衍生品交易监督管理办法（试行）》，明确 5 亿元净资本底线、封堵大股东/董监高绕道减持、建设统一衍生品交易报告库（TR）；全面落地证券期货程序化交易报告与高频监控。"
+        },
+        {
+          abbr: "SAC",
+          name: "中国证券业协会",
+          role: "证券公司场外期权、收益互换、债券承销与做市自律管理",
+          url: "https://www.sac.net.cn/",
+          tags: ["CSRC/SAC", "硬控红线"],
+          highlights: "依据《证券公司场外期权业务管理办法》《收益互换业务管理办法》统一实行一级/二级交易商分层管理，强化二级交易商通过一级交易商转接对冲与集中度穿透监控，全面衔接 2026 年证监会衍生品新规。"
+        },
+        {
+          abbr: "SSE",
+          name: "上海证券交易所",
+          role: "交易所债券、股票、基金与期权交易平台",
+          url: "https://www.sse.com.cn/?c=index",
+          tags: ["沪深交易所", "2025-2026新规"],
+          highlights: "按 1000 元面额计量及五大债券交易方式运行；推进主做市商基准做市（至少 5 只利率债 + 10 只公司债）；完善通用质押式回购、三方回购及 2026 年协议回购风控新规（上证发〔2026〕56号，禁止关联债自融质押）。"
+        },
+        {
+          abbr: "SZSE",
+          name: "深圳证券交易所",
+          role: "交易所债券、信用债做市、股票与期权交易平台",
+          url: "https://www.szse.cn/index/index.html",
+          tags: ["沪深交易所", "2025-2026新规"],
+          highlights: "强化通用质押式回购准入与评级折算率信息披露；持续扩容债券做市商与债券借贷配套机制以提升信用债二级流动性；严格执行股债程序化交易报告、高频异常申报与大额撤单实时监控。"
+        }
+      ],
+
+      /* ------------------------------------------------------------------------
+         D. 五大核心交易场景详述数据
+            每场景均分为 pillars: { rules: [], strategy: [], risk: [] }
+         ------------------------------------------------------------------------ */
+      domains: [
+        /* ======================= 1. 债券交易 ======================= */
+        {
+          id: "bonds",
+          code: "01",
+          name: "债券交易",
+          enName: "Fixed Income / Bonds",
+          color: "#1d4ed8",
+          tagline: "银行间与交易所双轨并行 · 买断式逆回购与国债买卖新常态 · 账簿隔离与估值偏离硬控",
+          pillars: {
+            rules: [
+              {
+                id: "bonds-rule-1",
+                title: "双市场分层架构与央行货币政策新传导机制",
+                summary: "银行间（CFETS+CCDC/SHCH）主导流动性，交易所（沪深所+CSDC）深化基准做市；央行 2024–2026 年工具箱扩容重塑利率定价。",
+                tags: ["PBOC", "CFETS", "沪深交易所", "2025-2026新规"],
+                details: [
+                  "<strong>银行间市场（体量主力）：</strong>CFETS 负责撮合与询价，中债登（CCDC，托管国债/地方债/政金债/企业债等）与上清所（SHCH，托管同业存单/短融/中票等）分品种登记结算。交易模式覆盖双边询价（RFQ）、点击成交（ESP）、匿名点击（X-Bond）及一二级招投标/簿记建档。",
+                  "<strong>央行货币政策工具箱转型（2024–2026）：</strong>7 天期逆回购确立为核心政策利率锚；<strong>2024 年 10 月创设公开市场买断式逆回购</strong>（期限 1 年以内，固定数量、利率招标、多重价位中标，常态化投放中短期流动性）；<strong>2024 年下半年重启并常态化开展公开市场国债买卖</strong>（与财政部建立联合机制，采取买短卖长等操作调控基础货币与收益率曲线形态）。",
+                  "<strong>交易所市场（沪深交易所 + CSDC）：</strong>统一以<strong>“1000 元面额”</strong>为申报单位，支持<strong>匹配成交、点击成交、询价成交、竞买成交、协商成交</strong>五大方式；实行<strong>主做市商基准做市制度</strong>（如上交所要求主做市商至少选择 5 只政府债/政金债基准品种、10 只公司债基准品种持续双边报价），并配套债券借贷与费用减免改善信用债二级流动性。"
+                ],
+                sources: [
+                  { name: "中国人民银行", url: "https://www.pbc.gov.cn/" },
+                  { name: "上海证券交易所", url: "https://www.sse.com.cn/?c=index" },
+                  { name: "深圳证券交易所", url: "https://www.szse.cn/index/index.html" }
+                ],
+                updated: "2026-12"
+              },
+              {
+                id: "bonds-rule-2",
+                title: "现券计价惯例与多层次回购制度（通用 / 三方 / 协议 / 买断）",
+                summary: "现券实行净价交易全价结算；银行间升级通用回购规程，交易所 2026 年强化协议回购期限、折算与关联自融禁令。",
+                tags: ["CFETS", "沪深交易所", "2025-2026新规", "公式与计量"],
+                details: [
+                  "<strong>现券交易惯例：</strong>严格执行净价交易、全价结算；精准区分计息基准（国债常用 <code>ACT/ACT</code>，同业存单与浮息工具常用 <code>ACT/365</code> 或 <code>ACT/360</code>）。",
+                  "<strong>银行间回购：</strong>CFETS 联合 CCDC/SHCH 修订《银行间债券市场通用回购业务操作规程》《回购债券标准折算率细则》与买断式回购指引，并向境外机构开放银行间债券回购及债券通项下离岸回购。",
+                  "<strong>交易所回购三层体系：</strong>① <strong>通用质押式回购</strong>（标准化最高，是否具备通用质押资格直接决定深沪信用债流动性溢价）；② <strong>质押式三方回购</strong>（交易所+中登按利率债与不同等级信用债设立担保品篮子，集中逐日盯市与违约处置）；③ <strong>质押式协议回购（上证发〔2026〕56 号新规）</strong>：细化出资人名单披露、统一 1 天至 365 天标准期限、折算比例参考三方回购最高不超 100%，强化单券质押总面值占比集中度限制，并<strong>严禁以自身或关联主体发行的信用债开展回购融资</strong>。"
+                ],
+                formula: {
+                  label: "现券全价与应计利息计算公式",
+                  html: 'P<sub>dirty</sub> = P<sub>clean</sub> + AI , &nbsp;&nbsp; AI = C × <span class="frac"><span class="frac-num">d<sub>accrued</sub></span><span class="frac-den">d<sub>period</sub></span></span>'
+                },
+                sources: [
+                  { name: "中国货币网", url: "https://www.chinamoney.com.cn/chinese/" },
+                  { name: "上海证券交易所", url: "https://www.sse.com.cn/?c=index" }
+                ],
+                updated: "2026-12"
+              },
+              {
+                id: "bonds-rule-3",
+                title: "DVP 清算、违约处置基准与 NAFMII 穿透式自律红线",
+                summary: "中债估值全价构成违约处置公允基准；NAFMII 零容忍打击隐性代持、出借账户与一二级合谋。",
+                tags: ["CCDC", "NAFMII", "CFETS", "硬控红线"],
+                details: [
+                  "<strong>DVP 结算与违约处置：</strong>银行间坚持 <strong>DVP（券款对付）</strong>，支持 <code>T+0</code> / <code>T+1</code> 清算；违约处置依据中债登《担保品违约处置业务指引（试行）》，以<strong>前一交易日中债估值全价</strong>为计算公允价值与债权债务冲抵的核心基准，衔接质权人受让、匿名拍卖与多方过户。",
+                  "<strong>NAFMII 典型违规严打：</strong>交易商协会滚动发布《典型违规情形专项提示》与年度查处通报，向“一二级联动、资金流向穿透”升级，严厉惩处<strong>隐性代持、抽屉协议、出借债券账户、结构化发债返费及利益输送</strong>。",
+                  "<strong>绿色与科创债标准：</strong>CFETS 按月发布符合中欧《共同分类目录》的中国存量绿色债券清单，监管层持续推进科创债、绿色债做市与指数化发展。"
+                ],
+                callout: {
+                  type: "red",
+                  title: "合规禁区（NAFMII & CFETS）",
+                  text: "严禁线下抽屉协议代持、严禁出借或借用债券交易账户提供违规通道、严禁明显偏离中债/中证估值进行利益输送或调节利润。"
+                },
+                sources: [
+                  { name: "中国债券信息网", url: "https://www.chinabond.com.cn/" },
+                  { name: "交易商协会", url: "https://www.nafmii.org.cn/" }
+                ],
+                updated: "2026-12"
+              }
+            ],
+            strategy: [
+              {
+                id: "bonds-strat-1",
+                title: "政策工具博弈与宏观久期择时策略",
+                summary: "紧盯央行买断式逆回购投放节奏与国债买卖“买短卖长”信号，动态调节组合修正久期。",
+                tags: ["PBOC"],
+                details: [
+                  "<strong>久期动态调节：</strong>结合通胀、社融、财政发债供给高峰以及央行公开市场买断式逆回购/MLF 续作力度，在利率下行期拉长久期、上行期缩短久期或切换至短端/浮息券。",
+                  "<strong>央行曲线干预应对：</strong>当超长端国债收益率偏离合意区间引发央行二级市场卖出长债或借入国债信号时，及时降低超长端裸多头仓位或引入国债期货对冲。"
+                ]
+              },
+              {
+                id: "bonds-strat-2",
+                title: "收益率曲线形态、杠杆套息与骑乘（Carry & Roll-down）",
+                summary: "利用陡峭化/平坦化/蝶式套利捕捉曲线形变，结合多市场回购成本差异做杠杆套息。",
+                tags: ["CFETS", "沪深交易所"],
+                details: [
+                  "<strong>曲线结构策略：</strong>依据对曲线平行移动与曲度变化的判断配置子弹型（Bullet）、哑铃型（Barbell）或阶梯型（Ladder）组合；执行保持整体 DV01 中性的陡峭化（Steepener）、平坦化（Flattener）与蝶式套利（Butterfly）。",
+                  "<strong>杠杆套息与骑乘：</strong>在收益率曲线陡峭区间配置债券获取期限缩短带来的滚降资本利得，并动态比较银行间 DR007/R007 与交易所通用/三方/协议回购成本实施合规杠杆套息。"
+                ]
+              },
+              {
+                id: "bonds-strat-3",
+                title: "信用利差挖掘、现券做市与银行 RWA 资本节约配置",
+                summary: "结合商业银行新资本办法优选高 RAROC 券种；利用 X-Bond/基准做市与国债期货联动赚取点差。",
+                tags: ["CBA/金监", "沪深交易所"],
+                details: [
+                  "<strong>信用与条款博弈：</strong>挖掘行业/区域利差轮动、新老券流动性切换、国开-国债隐含税率均值回归、商业银行二永债（二级资本债/永续债）不赎回溢价及负债端申赎引发的错杀修复。",
+                  "<strong>现券做市与期现对冲：</strong>依托银行间 X-Bond/ESP 及交易所基准做市系统提供双边报价赚取价差，同步以中金所 2Y/5Y/10Y/30Y 国债期货对冲利率库存 DV01。",
+                  "<strong>资本节约型配置（银行视角）：</strong>在 2024 年施行的《商业银行资本管理办法》下，综合考量国债（0%）、地方一般债（10%）、专项债（20%）、投资级公司债与商业银行次级债的 RWA 权重差异，以税后经资本调整回报率（RAROC）替代纯 YTM 选券。"
+                ]
+              }
+            ],
+            risk: [
+              {
+                id: "bonds-risk-1",
+                title: "市场风险计量与交易/银行账簿隔离（金规〔2025〕15 号硬控）",
+                summary: "剥离银行账簿利率风险（IRRBB），严控交易账簿每日独立市值重估与定价因子独立获取。",
+                tags: ["CBA/金监", "2025-2026新规", "硬控红线", "公式与计量"],
+                details: [
+                  "<strong>核心敏感度与压测：</strong>实时计量组合 DV01、关键期限久期（KRD：1Y/3Y/5Y/7Y/10Y/30Y 节点，防范非平行扭曲）、凸性（Convexity）、FRTB 市场风险资本及极端利率上行压力测试。",
+                  "<strong>账簿边界硬隔离（金规〔2025〕15 号）：</strong>2025 年 6 月印发的《商业银行市场风险管理办法》明确<strong>市场风险不再包含银行账簿利率风险（IRRBB 单独管理）</strong>；严禁为降低资本占用人为在交易账簿与银行账簿间调节头寸；强制要求<strong>交易账簿每日独立市值重估</strong>，且估值参数必须独立于业务前台获取或独立校验。"
+                ],
+                formula: {
+                  label: "债券基点价值（DV01）与泰勒近似",
+                  html: 'DV01 = − <span class="frac"><span class="frac-num">∂P</span><span class="frac-den">∂y</span></span> × 0.0001 , &nbsp;&nbsp; ΔP ≈ −D<sub>mod</sub> · P · Δy + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> · Convexity · P · (Δy)<sup>2</sup>'
+                },
+                sources: [{ name: "中国银行业协会", url: "https://www.china-cba.net/" }]
+              },
+              {
+                id: "bonds-risk-2",
+                title: "信用穿透、融资流动性与异常交易事前拦截",
+                summary: "内部评级+白名单准入、严控隔夜滚续错配，OMS 事前拦截估值偏离、自成交与高频异常。",
+                tags: ["CFETS", "NAFMII", "沪深交易所", "硬控红线"],
+                details: [
+                  "<strong>信用与质押品风控：</strong>坚持内部评级优先于外部评级，管控单一发行人、集团及关联方集中度；建立财报、舆情及中债隐含评级预警，动态下调质押券折算率；禁止关联债自融质押。",
+                  "<strong>流动性与杠杆底线：</strong>严控正回购隔夜占比、跨季资金错配与日间 DVP 备付金截点；按公募/理财/券商自营各自法定杠杆比例实施系统硬控。",
+                  "<strong>交易系统事前硬控：</strong>前置校验<strong>偏离中债/中证估值超限委托</strong>（防利益输送/乌龙指）、防自成交/关联产品对倒、单券持仓占发行量上限，以及交易所债券程序化交易报撤单速率监控。"
+                ]
+              }
+            ]
+          }
+        },
+
+        /* ======================= 2. 外汇交易 ======================= */
+        {
+          id: "fx",
+          code: "02",
+          name: "外汇交易",
+          enName: "Foreign Exchange / FX",
+          color: "#0f766e",
+          tagline: "人行 13 号令全面升级法制 · 夜盘延至凌晨 3:00 · 银行外汇展业改革“分类分级+尽职免责”",
+          pillars: {
+            rules: [
+              {
+                id: "fx-rule-1",
+                title: "《银行间外汇市场管理规定》（人行令〔2025〕13 号）与 2025 版准则",
+                summary: "2026 年 2 月 1 日起取代 1996 年旧规，实现业务监管全覆盖；同步发布 2025 修订版外汇市场准则对接全球标准。",
+                tags: ["PBOC", "SAFE", "CFETS", "2025-2026新规", "硬控红线"],
+                details: [
+                  "<strong>顶层行政规章升级：</strong>中国人民银行令〔2025〕第 13 号（2025.12 公布、<strong>2026.02.01 正式施行</strong>）从交易场所、资质条件、报价规范、清算规则、信息与数据服务、自律管理全维度统一规范银行间外汇市场。",
+                  "<strong>机构职责与准入：</strong>厘清 <strong>CFETS（组织交易）</strong>与<strong>上海清算所（提供集中清算或双边清算）</strong>职责；境内金融机构原则上以法人身份参与且须具备结售汇资格，强制建立<strong>前中后台分离风控机制</strong>；违规者由外管局依据《外汇管理条例》实施没收违法所得、罚款乃至暂停业务等处罚。",
+                  "<strong>《中国外汇市场准则（2025 年修订版）》：</strong>全国外汇市场自律机制于 2026 年 2 月公告，全面衔接最新《全球外汇市场准则（FX Global Code）》，细化询价、报价、保密、利益冲突及电子交易（Last Look）行为标准。"
+                ],
+                sources: [
+                  { name: "中国人民银行", url: "https://www.pbc.gov.cn/" },
+                  { name: "国家外汇管理局", url: "https://www.safe.gov.cn/safe/index.html" },
+                  { name: "中国货币网", url: "https://www.chinamoney.com.cn/chinese/" }
+                ],
+                updated: "2026-12"
+              },
+              {
+                id: "fx-rule-2",
+                title: "夜盘常态化、品种定价惯例与同步交收机制",
+                summary: "银行间外汇交易延至次日凌晨 3:00 深度覆盖欧美盘；远期/掉期服从抛补利率平价与多币种联合假日表。",
+                tags: ["CFETS", "公式与计量"],
+                details: [
+                  "<strong>在岸与离岸双轨时段：</strong>在岸 CFETS 交易时间常态化运行为<strong>北京时间 9:30 至次日凌晨 3:00</strong>，执行央行中间价及即期日内波幅管理（USD/CNY 上下 2%）；离岸市场（CNH 与 G10）24 小时连续运行，经 EBS、Refinitiv、Bloomberg FXGO 与电子 LP 接入。",
+                  "<strong>产品与起息惯例：</strong>即期（Spot 多为 <code>T+2</code>，USD/CAD 等部分直盘 <code>T+1</code>）、远期（Outright）、外汇掉期（FX Swap，近远端本金反向交换）、货币掉期（CCS，本金与利息双交换）及离岸 NDF（净额美元交割）。须严格执行 CFETS 年度交易币种节假日表及修正下一营业日（Modified Following）滚动规则。",
+                  "<strong>清算架构：</strong>优先采用<strong>上清所外汇中央对手（CCP）清算</strong>、境内 PVP 同步交收及国际 <strong>CLS（持续连接结算）</strong>。"
+                ],
+                formula: {
+                  label: "抛补利率平价（CIP）与远期汇率定价",
+                  html: 'F = S × <span class="frac"><span class="frac-num">1 + r<sub>quote</sub> · (t / B<sub>quote</sub>)</span><span class="frac-den">1 + r<sub>base</sub> · (t / B<sub>base</sub>)</span></span> , &nbsp;&nbsp; Swap Points = (F − S) × 10<sup>4</sup>'
+                }
+              },
+              {
+                id: "fx-rule-3",
+                title: "银行外汇展业改革与宏观审慎调节框架",
+                summary: "从“事前逐笔审核单证”转向“客户分类分级 + 事后风险监测 + 尽职免责”，叠加结售汇综合头寸与准备金约束。",
+                tags: ["SAFE", "2025-2026新规"],
+                details: [
+                  "<strong>展业改革“1+6”制度与尽职免责：</strong>外管局发布《银行外汇业务尽职免责规定（试行）》及风险交易报告制度，推动银行基于客户合规信用实施分类分级管理——对一类优质企业凭指令高效办理，同时强化事后全量异常交易监测与向 SAFE 报送。",
+                  "<strong>宏观审慎政策工具：</strong>银行层面严格受控于外管局核定的<strong>结售汇综合头寸限额</strong>、远期售汇外汇风险准备金率、外汇存款准备金率及跨境融资宏观审慎调节参数。"
+                ],
+                sources: [{ name: "国家外汇管理局", url: "https://www.safe.gov.cn/safe/index.html" }]
+              }
+            ],
+            strategy: [
+              {
+                id: "fx-strat-1",
+                title: "电子做市（e-FX）与智能流动性路由策略",
+                summary: "聚合多层 LP 与银行间报价，利用库存偏斜（Skew）与 A/B-Book 协同在夜盘捕获点差收益。",
+                tags: ["CFETS"],
+                details: [
+                  "<strong>报价倾斜与库存消化：</strong>聚合多通道深度构建内部订单簿，根据实时净敞口对买卖价差施加非对称偏移（Inventory Skew），在延长至凌晨 3:00 的夜盘持续服务境内外客户并动态对冲风险。",
+                  "<strong>毒性流识别：</strong>区分自然实需订单（内部 B-Book 撮合消化降低对冲成本）与高频套利订单（A-Book 直通外部对冲），避免逆向选择亏损。"
+                ]
+              },
+              {
+                id: "fx-strat-2",
+                title: "掉期曲线套利、在岸-离岸基差与企业“汇率风险中性”组合",
+                summary: "捕捉中美利差下的掉期点与 CNY-CNH 偏离；为实体企业提供低成本结构化套保替代单边押注。",
+                tags: ["PBOC", "SAFE"],
+                details: [
+                  "<strong>掉期曲线与 Carry Trade：</strong>比较外汇掉期隐含利率与境内外货币市场拆借利率（SOFR/HIBOR/Shibor/存单）偏差，捕捉基差套利或借低息货币投高息货币的息差收益。",
+                  "<strong>CNY vs CNH 跨市场基差：</strong>跟踪央行中间价信号、离岸央票发行与香港 CNH 流动性波动，在合规跨境渠道下布局即期价差与掉期点收敛策略。",
+                  "<strong>企业风险中性代客方案：</strong>围绕进出口及出海企业真实外币收付，设计“远期锁汇 + 风险逆转期权（Risk Reversal）/ 领口期权（Collar）+ 掉期展期”组合，锁定经营毛利。"
+                ]
+              }
+            ],
+            risk: [
+              {
+                id: "fx-risk-1",
+                title: "净敞口限额、综合头寸与赫斯塔特结算风险（Herstatt Risk）",
+                summary: "严控分币种 NOP 与结售汇综合头寸；强制优先 CLS/PVP 消除跨时区“已付未收”本金损失。",
+                tags: ["SAFE", "CBA/金监", "硬控红线"],
+                details: [
+                  "<strong>敞口与利率复合监控：</strong>分币种设定净敞口限额（NOP）及折合本币总限额，日终严守外管局结售汇综合头寸上下限；对 FX Swap/CCS 同步计量本外币利率 DV01 与交叉货币基差风险。",
+                  "<strong>赫斯塔特结算风险硬控：</strong>因跨时区支付系统营业时间错配，存在全额本金交收违约风险。必须优先接入 <strong>CLS 或上清所外汇 CCP / PVP</strong>；对必须双边全额交割的对手方，按起息日全量聚合管控<strong>单日结算限额（Daily Settlement Limit）</strong>。"
+                ]
+              },
+              {
+                id: "fx-risk-2",
+                title: "特定错向风险（WWR）、前中后台隔离与电子熔断",
+                summary: "严防汇率剧烈贬值与本地对手违约同步发生；落实人行 13 号令分离机制与行情异常 Kill Switch。",
+                tags: ["PBOC", "CFETS", "硬控红线"],
+                details: [
+                  "<strong>信用与特定错向风险：</strong>计量远期/CCS/期权的潜在未来敞口（PFE）与 SA-CCR 资本占用；高度警惕外债高企企业在本币大幅贬值时违约概率飙升的特定错向风险，足额收取保证金或扣减授信。",
+                  "<strong>电子执行与行为风控：</strong>交易引擎内置陈旧报价过滤（Stale Quote Check）、最大价差保护、合规 Last Look 审计日志及极端行情一键撤单熔断（Kill Switch）；严格执行展业改革下的事后异常外汇交易监测与报告。"
+                ]
+              }
+            ]
+          }
+        },
+
+        /* ======================= 3. 贵金属交易 ======================= */
+        {
+          id: "metals",
+          code: "03",
+          name: "贵金属交易",
+          enName: "Precious Metals",
+          color: "#b45309",
+          tagline: "SGE 主板/国际板与 SHFE 联动 · 2025 险资投资黄金试点破冰 · 复合敞口与长假跳空风控",
+          pillars: {
+            rules: [
+              {
+                id: "metals-rule-1",
+                title: "境内外多层次市场与 2025 年保险资金投资黄金试点",
+                summary: "上金所（SGE）+ 上期所（SHFE）+ 银行间（CFETS）构成国内主体；2025 年 2 月首批 10 家大型险企获准入市。",
+                tags: ["CBA/金监", "2025-2026新规"],
+                details: [
+                  "<strong>国内市场体系：</strong>上海黄金交易所（SGE）主板涵盖 <code>Au99.99</code>/<code>Au99.95</code> 现货实盘、<code>Au(T+D)</code>/<code>Ag(T+D)</code> 延期交收、<strong>上海金集中定价合约（SHAU）</strong>、黄金询价即期/远期/掉期与黄金租借，国际板（<code>iAu99.99</code>）面向境外及自贸区资金；上期所（SHFE）提供黄金/白银期货与期权；CFETS 提供银行间外币对贵金属询价与拆借。",
+                  "<strong>保险资金投资黄金试点落地（2025.02）：</strong>国家金融监管总局印发<strong>《关于开展保险资金投资黄金业务试点的通知》</strong>，批准中国人寿、平安、太保、人保、太平、泰康、新华、中信保等 <strong>10 家大型险企</strong>，通过 SGE 会员席位或商业银行代理渠道投资黄金现货实盘、T+D、上海金、询价即期/掉期及黄金租借，引入中长期机构配置增量。",
+                  "<strong>商业银行零售贵金属审慎管控：</strong>2025–2026 年金价剧烈波动下，商业银行与银行业协会（CBA）频发风险提示，动态上调个人积存金起购金额与风险测评门槛，有序压缩高杠杆个人贵金属衍生业务。"
+                ],
+                sources: [{ name: "中国银行业协会", url: "https://www.china-cba.net/" }],
+                updated: "2026-12"
+              },
+              {
+                id: "metals-rule-2",
+                title: "单位成色换算、T+D 递延费、配额与增值税政策差异",
+                summary: "盎司与克换算叠加汇率与进口配额决定内外盘价差边界；区分 LBMA 分配与未分配账户权属。",
+                tags: ["PBOC", "公式与计量"],
+                details: [
+                  "<strong>计量与交割标准：</strong>国际市场（LBMA/COMEX）为“美元/金衡盎司”（1 金衡盎司 = <code>31.1034768</code> 克，400 盎司标准金条），国内为“人民币/克”（白银为“人民币/千克”，主力 1 千克 <code>Au99.99</code> 或 3 千克 <code>Au99.95</code>）。",
+                  "<strong>LBMA 账户权属：</strong><strong>分配账户（Allocated）</strong>对应特定编号金条、客户拥有物权；<strong>未分配账户（Unallocated）</strong>本质为客户对清算银行的无担保债权。",
+                  "<strong>T+D 递延费与财税边界：</strong>T+D 无固定到期日，每日根据“交货申报”与“收货申报”多空缺口决定递延费方向并辅以中立仓机制；商业银行实物黄金进出口实行人行配额许可；SGE 场内标准黄金交易享受增值税免征/即征即退优惠，提货出库则触发增值税开票与成本变化。"
+                ],
+                formula: {
+                  label: "贵金属内外盘无套利平价关系",
+                  html: 'P<sub>国内(元/克)</sub> ≈ <span class="frac"><span class="frac-num">P<sub>国际(美元/盎司)</sub> × FX<sub>USD/CNY</sub></span><span class="frac-den">31.1034768</span></span> + 进口配额溢价 + 物流与税费成本'
+                }
+              }
+            ],
+            strategy: [
+              {
+                id: "metals-strat-1",
+                title: "内外盘跨市套利、期现基差与 T+D 递延费策略",
+                summary: "捕捉沪伦/沪纽价差回归（锁汇对冲）、SGE 与 SHFE 期现基差以及极端交收失衡下的递延费收益。",
+                tags: ["CFETS"],
+                details: [
+                  "<strong>内外盘套利：</strong>当国内消费旺季、进口配额阶段性紧张或险资/ETF 配置潮推升国内黄金溢价时，具备资质的银行或自贸区机构在内外盘反向建仓并同步通过外汇远期/掉期锁定 USD/CNY 汇率敞口。",
+                  "<strong>期现与递延费套利：</strong>在 SGE 现货/T+D 与 SHFE 期货间开展正反套；当现货交收极度失衡导致连续单边高额递延费时，通过“期货/现货对冲 + T+D 反向持仓”获取递延费利差。"
+                ]
+              },
+              {
+                id: "metals-strat-2",
+                title: "“黄金+”大类配置、贵金属租赁套保与宏观避险策略",
+                summary: "险资利用黄金低相关性平滑波动并借助租借增厚收益；用金企业通过借金套保实现低成本融资。",
+                tags: ["CBA/金监"],
+                details: [
+                  "<strong>险资“黄金+”配置：</strong>利用黄金与股债低相关性优化长期资产负债匹配，在严守监管限额前提下辅以黄金租借与询价掉期增厚持仓静态收益。",
+                  "<strong>企业黄金租赁 + 套保融资：</strong>企业向银行借入黄金变现获取低息资金，同步买入远期/期货锁定还金价，银行赚取租赁利差并通过境内外掉期完全对冲方向性金价风险。",
+                  "<strong>宏观与金银比策略：</strong>围绕美债实际利率（TIPS）、美元指数（DXY）、全球央行购金及地缘风险配置趋势与尾部期权；结合黄金避险与白银工业属性开展金银比均值回归配对交易。"
+                ]
+              }
+            ],
+            risk: [
+              {
+                id: "metals-risk-1",
+                title: "险资试点专项硬约束与复合市场风险（金价 × 汇率 × 租赁利率）",
+                summary: "试点险企严守 1% 资产占比、禁实物出入库、禁 T+D 投机与 20% 单对手租借红线；银行须管理 Quanto 与租赁曲线突变。",
+                tags: ["CBA/金监", "2025-2026新规", "硬控红线"],
+                details: [
+                  "<strong>复合敞口计量：</strong>人民币金价同时暴露于<strong>美元金价 Delta</strong> 与 <strong>USD/CNY 汇率 Delta</strong>（含相关性 Quanto 效应），必须拆分对冲；严防实物挤兑导致黄金租赁利率飙升、远期由升水急转深度贴水（Backwardation）。商业银行须依据新资本办法与金规〔2025〕15 号文纳入商品市场风险 RWA 与每日独立重估。",
+                  "<strong>险资投资黄金试点六大硬约束：</strong>详见下方红线表。"
+                ],
+                subTable: {
+                  headers: ["监管约束维度", "金融监管总局试点硬性标准（2025）", "系统风控落地方式"],
+                  rows: [
+                    ["总量红线", "投资黄金账面余额合计 ≤ 上季末总资产的 1%", "事前额度实时试算拦截"],
+                    ["实物交割禁令", "须使用货币资金，严禁办理黄金实物出、入库业务", "账户权限物理关闭出/入库功能"],
+                    ["延期合约用途", "投资 Au(T+D) 仅限风险管理或资产配置，严禁投机套利", "交易目的标签与换手率事中监控"],
+                    ["对手方与集中度", "询价与租借对手限于金融机构；单对手租借 ≤ 持有现货 20%", "金融机构白名单 + 单对手占比硬控"],
+                    ["掉期净敞口", "掉期远端空头净敞口任一时点须低于持有黄金现货资产", "全量头寸穿透校验（禁止裸空）"],
+                    ["人员持证与治理", "前中后台严格分离；核心人员须通过全国黄金交易从业水平考试", "交易员持证台账与系统权限绑定"]
+                  ]
+                }
+              },
+              {
+                id: "metals-risk-2",
+                title: "EFP 交割逼仓与国内长假跳空硬控",
+                summary: "防范伦敦与纽约转运/关税扰动引发 EFP 撕裂；春节/国庆长假前执行强制降仓提保。",
+                tags: ["硬控红线"],
+                details: [
+                  "<strong>跨市场 EFP 与未分配账户风险：</strong>管控 LBMA 未分配账户清算行信用限额与分配账户实物盘点/保险；高度警惕地缘冲突或关税预期引发纽约 COMEX 期货与伦敦现货之间 <strong>EFP（期货转现货）基差极端拉大</strong>及交割月逼仓。",
+                  "<strong>长假跳空与涨跌停熔断：</strong>国内春节、国庆长假休市期间国际盘 24 小时连续波动，复盘易现连续单边涨跌停板。须按极端压力情景执行<strong>节前强制提保与降仓硬控</strong>，完善 T+D 与期货强平线与穿仓应急拨备。"
+                ]
+              }
+            ]
+          }
+        },
+
+        /* ======================= 4. 衍生品交易 ======================= */
+        {
+          id: "derivatives",
+          code: "04",
+          name: "衍生品交易（场内 / OTC）",
+          enName: "Listed & OTC Derivatives",
+          color: "#6d28d9",
+          tagline: "2026.11 首部衍生品部门规章施行 · 5 亿净资本与禁绕道减持 · 统一交易报告库（TR）与高阶 Greeks 管控",
+          pillars: {
+            rules: [
+              {
+                id: "deriv-rule-1",
+                title: "《衍生品交易监督管理办法（试行）》（2026）重塑场外法治框架",
+                summary: "2026 年 5 月发布、11 月 16 日正式施行；确立 5 亿元净资本底线、全面封堵绕道减持、上线统一衍生品交易报告库（TR）。",
+                tags: ["CSRC/SAC", "2025-2026新规", "硬控红线"],
+                details: [
+                  "<strong>首部衍生品部门规章落地：</strong>作为《中华人民共和国期货和衍生品法》的核心配套，证监会《衍生品交易监督管理办法（试行）》（2026.05.15 发布、<strong>2026.11.16 施行</strong>）统一规范期货以外的互换、远期与非标准化期权，确立<strong>“鼓励套期保值、限制过度投机、服务实体经济”</strong>导向。",
+                  "<strong>净资本量化门槛：</strong>证券公司、期货公司开展衍生品业务须满足<strong>最近 6 个月净资本持续不低于人民币 5 亿元</strong>等量化准入条件，证监会可对非集中清算机构逆周期提高净资本要求；存量不达标业务不得新增、过渡期内到期了结。",
+                  "<strong>彻底封堵“绕道减持”：</strong>明文禁止衍生品经营机构与上市公司大股东、实际控制人、董监高等开展以该上市公司股票为标的的衍生品交易，严打利用收益互换/场外期权变相减持、操纵股价与利益输送。",
+                  "<strong>履约保证金与交易报告库（TR）：</strong>明确保证金涵盖现金及债券、股票、基金份额、标准仓单等高流动性有价证券（实行动态折扣率），支持质押与保证金权利转移；建立统一<strong>衍生品交易报告库（TR）</strong>集中收集分析全市场敞口，严格执行<strong>实名制账户，严禁出借或借用交易账户</strong>。"
+                ],
+                callout: {
+                  type: "red",
+                  title: "2026 年场外衍生品三大不可触碰红线",
+                  text: "① 禁止与上市公司大股东/实控人/董监高开展挂钩本公司股票的衍生品交易；② 严禁无资质或净资本不达标新增展业；③ 严禁出借/借用衍生品实名账户及漏报/瞒报交易报告库（TR）。"
+                },
+                sources: [
+                  { name: "中国证监会", url: "https://www.csrc.gov.cn/" },
+                  { name: "中国证券业协会", url: "https://www.sac.net.cn/" }
+                ],
+                updated: "2026-12"
+              },
+              {
+                id: "deriv-rule-2",
+                title: "交易商分层管理（SAC）、主协议与强制集中清算体系",
+                summary: "券商执行一级（AA）/二级（A/BBB）分层对冲；NAFMII/SAC/ISDA 主协议与《期货和衍生品法》夯实终止净额结算。",
+                tags: ["CSRC/SAC", "NAFMII", "CFETS"],
+                details: [
+                  "<strong>券商交易商分层（SAC 办法）：</strong>《证券公司场外期权业务管理办法》《收益互换业务管理办法》统一实行分层准入——<strong>一级交易商</strong>（最近一年分类评级 A 类 AA 级以上，证监会认可，可直连沪深交易所开立个股对冲专户）；<strong>二级交易商</strong>（A/BBB 级以上，中证协备案，<strong>仅能通过一级交易商开展场内个股对冲</strong>，接受一级交易商监测评估）；无资质券商仅能以自营目的参与。",
+                  "<strong>主协议与终止净额结算：</strong>银行间签 <strong>NAFMII 主协议</strong>、证券期货签 <strong>SAC 主协议</strong>、跨境签 <strong>ISDA 主协议 + CSA</strong>。《期货和衍生品法》在法律层面确立了<strong>单一协议与终止净额结算（Close-out Netting）</strong>的破产隔离效力，防止违约破产时被挑拣履行（Cherry-Picking）。",
+                  "<strong>集中清算（CCP）与全生命周期事件：</strong>主流人民币 IRS 实行上清所强制 CCP 清算；场内国债/股指/商品期货期权实行当日无负债结算；OTC 需规范管理交易确认、每日盯市、敲入/敲出观察、行权指派、提前终止及标的除权除息/合并分拆调整（Corporate Actions）。"
+                ],
+                sources: [
+                  { name: "中国证券业协会", url: "https://www.sac.net.cn/" },
+                  { name: "交易商协会", url: "https://www.nafmii.org.cn/" }
+                ]
+              }
+            ],
+            strategy: [
+              {
+                id: "deriv-strat-1",
+                title: "场外期权动态复制对冲（Dynamic Hedging）与波动率曲面交易",
+                summary: "做市台通过标的期货/现货高频对冲 Delta，管理障碍临界点 Gamma 反转与 Pin/Gap 风险；捕捉 IV 与 RV 错配。",
+                tags: ["CSRC/SAC"],
+                details: [
+                  "<strong>OTC 做市与风险对冲：</strong>围绕代客套保期权与合规结构化产品（香草、障碍、鲨鱼鳍、亚式、雪球等），交易台在定价曲面预留合理对冲缓冲（Over-hedge），通过场内期货/现货动态对冲 Delta，重点管理敲入/敲出障碍位附近的 <strong>Gamma 剧烈反转、钉住风险（Pin Risk）与隔夜跳空风险（Gap Risk）</strong>。",
+                  "<strong>波动率与希腊字母相对价值：</strong>利用场内 ETF/股指/商品期权构建跨式（Straddle）、宽跨式（Strangle）、日历价差与偏度（Skew）/凸度（Smile）组合，分离方向性风险，收割波动率溢价。"
+                ]
+              },
+              {
+                id: "deriv-strat-2",
+                title: "利率/信用衍生品协同与合规化机构风险管理转型",
+                summary: "围绕国债期货 CTD/IRR、IRS 基差与 CRMW 展开策略；2026 新规下行业加速向实体套保与中长期资金保护转型。",
+                tags: ["CFETS", "CSRC/SAC", "2025-2026新规"],
+                details: [
+                  "<strong>固收与信用衍生品联动：</strong>开展中金所国债期货 CTD（最便宜可交割券）基差与 IRR（隐含回购利率）套利；利用 FR007 与 Shibor/LPR 互换进行基差互换；利用 CRMW/CDS 对冲信用债违约或实施“现券+信用保护”负基差套利。",
+                  "<strong>业务战略升级：</strong>在 2026 年衍生品新规出清通道与过度投机后，头部机构加速转向<strong>实体企业大宗商品/汇率定制套保、中长期资金（险资/理财/社保）尾部下行保护策略及跨境互联做市</strong>。"
+                ]
+              }
+            ],
+            risk: [
+              {
+                id: "deriv-risk-1",
+                title: "全阶希腊字母限额、二维情景网格与模型风险（MRM / IPV）",
+                summary: "分标的/分期限桶监控 Delta 至 Vanna/Volga；独立模型验证与每日 IPV / PnL Explain 防范估值操纵。",
+                tags: ["CBA/金监", "CSRC/SAC", "公式与计量", "硬控红线"],
+                details: [
+                  "<strong>希腊字母与情景矩阵：</strong>按标的与期限桶（Tenor Bucket）设置一阶（Delta/Vega/Rho）与二阶交叉（Gamma/Vanna/Volga）限额；对奇异期权叠加 <strong>Spot × Vol 二维压力网格（Scenario Matrix）</strong>与敲入/敲出临近度预警（Barrier Proximity Alert）。",
+                  "<strong>模型风险管理（MRM）与 IPV：</strong>Black-Scholes、SABR、Local Vol、Heston、Hull-White 等定价模型须经独立风控团队验证后方可上线，严禁交易员私调参数；中后台每日独立开展<strong>独立价格验证（IPV）</strong>与 <strong>PnL 归因（PnL Explain）</strong>，未解释残差超阈值立即核查。"
+                ],
+                formula: {
+                  label: "衍生品组合损益全阶希腊字母泰勒归因",
+                  html: 'ΔV ≈ Δ·δS + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span>Γ(δS)<sup>2</sup> + ν·δσ + Θ·δt + ρ·δr + Vanna·δS·δσ + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span>Volga·(δσ)<sup>2</sup>'
+                }
+              },
+              {
+                id: "deriv-risk-2",
+                title: "交易对手信用风险（CCR / XVA）、程序化对冲监管与 TR 报送",
+                summary: "将 CVA/FVA/MVA 嵌入报价；严格执行场内对冲端程序化交易报告与衍生品交易报告库全量报送。",
+                tags: ["CSRC/SAC", "沪深交易所", "2025-2026新规", "硬控红线"],
+                details: [
+                  "<strong>CCR 与 XVA 估值调整：</strong>按 SA-CCR 或内模法计量预期敞口（EE/EEPE/PFE）占用授信，将 <strong>CVA（信用估值调整）、DVA、FVA（融资估值调整）、MVA（初始保证金估值调整）</strong>纳入交易定价与考核；严管非现金保证金折扣调整与追保违约处置。",
+                  "<strong>程序化对冲与合规硬控：</strong>衍生品场内对冲账户须全面落实证监会及沪深交易所<strong>程序化交易报告制度、差异化收费及高频异常申报/大额撤单重点监控</strong>；事前拦截上市公司关联人标的交易、适当性不符客户与单一标的集中度超限，事后准确对接<strong>衍生品交易报告库（TR）</strong>。"
+                ]
+              }
+            ]
+          }
+        },
+
+        /* ======================= 5. 跨境交易 ======================= */
+        {
+          id: "crossborder",
+          code: "05",
+          name: "跨境交易",
+          enName: "Cross-Border Trading",
+          color: "#0369a1",
+          tagline: "互换通日限额提至 450 亿 · 债券通离岸回购落地 · 全国本外币一体化资金池推广 · 制裁与闭环零容忍",
+          pillars: {
+            rules: [
+              {
+                id: "cb-rule-1",
+                title: "互联互通重磅扩容：债券通离岸回购与互换通 450 亿元日限额",
+                summary: "2025 年债券通上线离岸买断式回购；2025.10 起互换通每日净限额由 200 亿大幅升至 450 亿元并支持合约压缩。",
+                tags: ["PBOC", "CFETS", "CCDC", "跨境互联", "2025-2026新规"],
+                details: [
+                  "<strong>债券通（Bond Connect）+ 离岸回购（2025 新进展）：</strong>北向通无总额度限制，境外机构经香港 CMU 多级托管直连 CFETS/CCDC/SHCH 投资境内债市；<strong>2025 年正式推出并优化债券通项下离岸债券回购业务</strong>，允许北向通投资者以托管于 CMU/内地的合资格境内债（国债/地方债/金融债/信用债）为标的开展<strong>离岸买断式回购</strong>并规范票息划转，同步支持境外机构开展境内银行间债券回购。南向通实行年度总额度与每日额度管理及资金闭环运作。",
+                  "<strong>互换通（Swap Connect）连续升级：</strong>继 2024 年 5 月上线 IMM 合约与合约压缩功能后，<strong>2025 年 10 月 13 日起每日交易净限额由 200 亿元人民币大幅提升至 450 亿元人民币</strong>，并建立报价商动态调整机制，经上清所与香港 OTC Clear 跨境 CCP 互联提供高效人民币利率风险对冲。",
+                  "<strong>权益与国际化期货通道：</strong>沪深港通、ETF 通及国内商品期货国际化特定品种（原油、铁矿石、PTA、20 号胶、黄金等，支持境外交易者直接参与及外汇/标准仓单充抵保证金）。"
+                ],
+                sources: [
+                  { name: "中国货币网", url: "https://www.chinamoney.com.cn/chinese/" },
+                  { name: "中国债券信息网", url: "https://www.chinabond.com.cn/" },
+                  { name: "中国人民银行", url: "https://www.pbc.gov.cn/" }
+                ],
+                updated: "2026-12"
+              },
+              {
+                id: "cb-rule-2",
+                title: "QFI/CIBM 资金直通、全国本外币一体化资金池与 CIPS/SWIFT 路由",
+                summary: "2025.12 银发〔2025〕251 号全国推广一体化资金池；打通 QFI 与 CIBM 境内双向划转；CIPS 扩围与 ISO 20022 迁移。",
+                tags: ["PBOC", "SAFE", "跨境互联", "2025-2026新规"],
+                details: [
+                  "<strong>QFI 与 QDII 制度优化：</strong>外管局简化 QFII/RQFII 登记与汇兑，<strong>允许同一境外机构的 QFI 境内专用账户与银行间债市（CIBM Direct）资金在境内直接双向划转</strong>，彻底打通两类通道；定期更新批复银行/券商/保险/信托 QDII 投资额度。",
+                  "<strong>跨国公司本外币一体化资金池全国推广（银发〔2025〕251 号）：</strong>2025 年 12 月人行与外管局联合发文在全国推开高版本一体化资金池（设一年过渡期清理旧多轨资金池），2026 年进一步在全国推广一般跨国公司本外币跨境资金集中运营，允许企业在宏观审慎框架下自主决定外债与境外放款归集比例，同时加码高新技术、“专精特新”企业跨境融资便利化。",
+                  "<strong>清算支付与税务衔接：</strong>人民币跨境清算依托持续扩围的 <strong>CIPS</strong>（并探索 mBridge 多边央行数字货币桥），外币依托境外清算行与 <strong>SWIFT ISO 20022 MX</strong> 结构化报文；逐项落实预提所得税（WHT）、双边税收协定（DTA）及境外机构投资境内债市利息免税政策窗口校验。"
+                ],
+                sources: [
+                  { name: "国家外汇管理局", url: "https://www.safe.gov.cn/safe/index.html" },
+                  { name: "中国人民银行", url: "https://www.pbc.gov.cn/" }
+                ]
+              }
+            ],
+            strategy: [
+              {
+                id: "cb-strat-1",
+                title: "“境内债 + FX Swap + 离岸回购 + 互换通”跨境立体配置",
+                summary: "外资利用中美利差与掉期点锁定超额美元收益，叠加离岸回购盘活流动性与 450 亿互换通精准对冲久期。",
+                tags: ["CFETS", "CCDC", "跨境互联"],
+                details: [
+                  "<strong>外资北向锁汇套利：</strong>买入境内国债/同业存单并同步通过 USD/CNY 外汇掉期锁定到期换回美元汇率，当“境内债收益率 + 掉期隐含美元利差”高于同期限美债收益率时获取无汇率敞口的超额固定收益。",
+                  "<strong>离岸抵押融资与利率对冲：</strong>通过 2025 年上线的债券通离岸回购将持仓境内债转化为离岸人民币流动性或适度加杠杆，并通过互换通对冲利率波动风险。"
+                ]
+              },
+              {
+                id: "cb-strat-2",
+                title: "境内外信用债价差、多市场跨市套利与跨国司库成本优化",
+                summary: "挖掘点心债/中资美元债与境内债利差、AH 溢价/跨境 ETF 折溢价，依托全国一体化资金池统筹境内外融资。",
+                tags: ["SAFE", "跨境互联"],
+                details: [
+                  "<strong>同发行人跨市场债差套利：</strong>对比同一中资主体发行的境内信用债、离岸点心债（CNH）与中资美元债收益率，叠加 CCS/FX Swap 锁汇成本与预提税差异，在南向通、QDII 或离岸账簿下捕捉一价定律修复。",
+                  "<strong>股债商品跨境联动与司库统筹：</strong>开展 AH 股溢价、跨境 ETF 一二级折溢价（受 QDII 额度与汇兑效率影响）及原油/黄金内外盘期货套利；跨国集团依托银发〔2025〕251 号一体化资金池统筹境内外低息资金与自然汇兑对冲。"
+                ]
+              }
+            ],
+            risk: [
+              {
+                id: "cb-risk-1",
+                title: "AML/国际制裁拦截、资本闭环与跨境数据合规（一票否决项）",
+                summary: "穿透筛查 UN/OFAC/EU 及本地制裁名单；系统硬控 QDII/南向通/互换通/外债额度与原路进出资金闭环。",
+                tags: ["PBOC", "SAFE", "跨境互联", "硬控红线"],
+                details: [
+                  "<strong>反洗钱与制裁实时阻断：</strong>对交易对手、受益所有人（UBO）、发行人、托管行及资金路径实施全穿透实时筛查，命中 UN、OFAC、EU 或中国反制裁/监管名单立即硬拦截。",
+                  "<strong>额度与资金闭环硬控：</strong>实时追踪 QDII、南向通、互换通（450 亿/日净限额）及全口径跨境融资宏观审慎额度；严格校验专户专用、原路进出与 SAFE 国际收支申报，杜绝违规跨境套利资金空转。",
+                  "<strong>跨境数据安全合规：</strong>落实《数据安全法》《个人信息保护法》及金融数据分类分级规定，严格管控客户信息、交易流水与定价风控模型数据的出境评估与本地化留存。"
+                ]
+              },
+              {
+                id: "cb-risk-2",
+                title: "跨时区假日截汇、离岸 CNH 流动性挤兑与多级托管确权",
+                summary: "内置多法域联合日历严卡 CIPS/SWIFT 截点；防范 CNH HIBOR 飙升与跨境追保换汇时滞触发强平。",
+                tags: ["跨境互联", "硬控红线"],
+                details: [
+                  "<strong>多法域日历与截汇管理：</strong>系统内置内地、香港、美、英、欧联合假日表，精准倒计时监控 <strong>CIPS 与 SWIFT 各币种截汇时间（Cut-off Time）</strong>，防范假期重叠引发起息顺延、在途资金空转及透支罚息。",
+                  "<strong>多级托管与法律确权：</strong>持续评估 CMU、Euroclear、Clearstream 及次托管行的资产隔离效力与信用风险；核验跨境 OTC 对手方所在法域具备可执行的终止净额结算（Netting）法律意见书。",
+                  "<strong>CNH 流动性骤紧与追保时滞：</strong>警惕离岸人民币资金池收紧（CNH HIBOR 飙升）推高离岸回购或空头掉期滚续成本；预留多币种 HQLA 流动性缓冲，避免换汇与跨境划拨时滞触发境外清算所/PB 强制平仓；做好 CAS 24 / IFRS 9 跨币种套期会计有效性测试。"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+
+      /* ------------------------------------------------------------------------
+         E. 全生命周期统一风控闭环数据
+         ------------------------------------------------------------------------ */
+      riskLifecycle: [
+        {
+          phaseClass: "phase-pre",
+          badge: "Pre-trade",
+          title: "事前硬控（拦截关口）",
+          goal: "防违规 · 防越权 · 防错单 · 防超限 · 控资本",
+          items: [
+            "<strong>准入与协议校验：</strong>账户实名制、交易员权限（含黄金从业持证/衍生品分级资质）、白名单及 NAFMII/SAC/ISDA 主协议签署状态。",
+            "<strong>额度与资本试算：</strong>DV01/KRD/NOP/Greeks 敞口限额、RWA 与净资本底线（如衍生品 ≥ 5 亿、险资黄金 ≤ 1%）、集中度、杠杆与跨境额度毫秒级硬拦截。",
+            "<strong>价格与合规红线：</strong>中债/中证估值偏离度拦截、上市公司大股东/董监高绕道减持禁入、防自成交与关联债自融质押、AML/国际制裁名单实时阻断。"
+          ]
+        },
+        {
+          phaseClass: "phase-intra",
+          badge: "Intra-day",
+          title: "事中监控（动态止血）",
+          goal: "控敞口 · 防穿仓 · 保流动性 · 抑高频异常",
+          items: [
+            "<strong>跨资产实时聚合：</strong>实时计算跨币种/跨账户 MTM PnL、DV01、FX Delta、贵金属复合敞口及高阶 Greeks（Gamma/Vanna/Volga）与 Spot × Vol 情景网格。",
+            "<strong>止损与一键熔断：</strong>日内/月度/年度亏损预警线与强制平仓线；股债及衍生品对冲端程序化交易报撤单速率实时监测；行情断流与极端波动 Kill Switch。",
+            "<strong>资金与保证金追踪：</strong>DVP 日间备付金、CIPS/SWIFT 截汇倒计时预警；场内外 Margin Call 及银行间/交易所回购质押券动态盯市补仓。"
+          ]
+        },
+        {
+          phaseClass: "phase-post",
+          badge: "Post-trade",
+          title: "事后核算（独立验证）",
+          goal: "验公允 · 析归因 · 压测极限 · 全报送留痕",
+          items: [
+            "<strong>独立估值与归因：</strong>严格落实金规〔2025〕15 号文，由独立中后台完成交易账簿每日市值重估（IPV）、定价因子独立获取及 PnL Explain 未解释残差排查。",
+            "<strong>资本计量与压力测试：</strong>FRTB 市场风险/SA-CCR/CVA 计量、VaR/ES 回溯检验，以及“长假复盘跳空 + CNH 骤紧 + 利率汇率联合冲击”复合压测。",
+            "<strong>三方对账与全量报送：</strong>T+0/T+1 交易确认与持仓/资金/担保品对账；自动对接衍生品交易报告库（TR）、PBOC/SAFE（含展业改革风险交易报告）、CSRC/交易所/NAFMII/SAC。"
+          ]
+        }
+      ],
+
+      implementationPriorities: [
+        {
+          step: "01",
+          title: "数据底座统一（消除风控孤岛）",
+          desc: "优先打通“统一标的库、统一对手方与集团穿透图谱、统一主协议与担保品台账、统一多法域联合日历与市场曲线中心”，确保债券、外汇、贵金属、衍生品与跨境账簿共享同一风险视图。"
+        },
+        {
+          step: "02",
+          title: "硬控与软控分层（毫秒级拦截 vs 分级预警）",
+          desc: "将法定红线（国际制裁、实需原则、估值偏离、绕道减持、5 亿净资本/1% 险资红线、授信与跨境额度上限）下沉为 OMS/交易引擎级事前毫秒硬拦截；将策略波动类指标（VaR、高阶 Greeks、压测）设为分级审批与事中动态告警。"
+        },
+        {
+          step: "03",
+          title: "四类极端尾部情景自动化剧本",
+          desc: "围绕中国市场高频尾部风险——① 国内长假休市叠加国际盘剧烈波动；② 离岸 CNH 流动性骤紧与 HIBOR 飙升；③ 贵金属 EFP 撕裂与实物交割逼仓；④ 场外奇异期权跳空穿透障碍位——预设自动化降仓、提保、跨币种流动性调度与应急处置剧本。"
+        }
+      ],
+
+      /* ------------------------------------------------------------------------
+         F. 权威官网与核心制度索引表
+         ------------------------------------------------------------------------ */
+      referencesIndex: [
+        { org: "中国货币网（CFETS）", url: "https://www.chinamoney.com.cn/chinese/", circulars: "《中国外汇市场准则（2025年修订版）》、互换通 450 亿日限额优化、通用回购操作规程与标准折算率细则、中欧共同分类目录绿色债清单" },
+        { org: "中国债券信息网（CCDC）", url: "https://www.chinabond.com.cn/", circulars: "中债价格指标体系（中债估值）、债券通项下离岸债券回购托管结算、《担保品违约处置业务指引（试行）》" },
+        { org: "中国银行间市场交易商协会（NAFMII）", url: "https://www.nafmii.org.cn/", circulars: "《典型违规情形专项提示》、年度债券市场自律查处通报、NAFMII 金融衍生产品交易主协议与变动保证金（VM）配套文本" },
+        { org: "中国人民银行（PBOC）", url: "https://www.pbc.gov.cn/", circulars: "公开市场买断式逆回购与国债买卖公告、《银行间外汇市场管理规定》（人行令〔2025〕第13号）、《跨国公司本外币一体化资金池通知》（银发〔2025〕251号）" },
+        { org: "国家外汇管理局（SAFE）", url: "https://www.safe.gov.cn/safe/index.html", circulars: "银行外汇展业改革“1+6”体系与《银行外汇业务尽职免责规定（试行）》、QFI 与 CIBM 资金双向划转、QDII 额度表、跨境投融资便利化新政" },
+        { org: "中国银行业协会（CBA）", url: "https://www.china-cba.net/", circulars: "协同落地《商业银行资本管理办法》（2024）、《商业银行市场风险管理办法》（金规〔2025〕15号）、《保险资金投资黄金业务试点通知》（2025）及贵金属风险提示" },
+        { org: "中国证券业协会（SAC）", url: "https://www.sac.net.cn/", circulars: "《证券公司场外期权业务管理办法》《证券公司收益互换业务管理办法》（一级/二级交易商分层管理）、SAC 衍生品主协议" },
+        { org: "中国证监会（CSRC）", url: "https://www.csrc.gov.cn/", circulars: "《中华人民共和国期货和衍生品法》配套规章《衍生品交易监督管理办法（试行）》（2026.11.16 施行）、衍生品交易报告库（TR）、程序化交易监管规定" },
+        { org: "上海证券交易所（SSE）", url: "https://www.sse.com.cn/?c=index", circulars: "《上海证券交易所债券交易规则》、债券做市业务指引（基准做市）、三方回购办法、协议回购风控新规（上证发〔2026〕56号）" },
+        { org: "深圳证券交易所（SZSE）", url: "https://www.szse.cn/index/index.html", circulars: "深市债券通用质押式回购与信息披露规则、债券做市与债券借贷配套机制、证券市场程序化交易报告与异常交易监控" }
+      ]
+    };
+  </script>
+
+  <!-- ==========================================================================
+       5. 渲染与交互引擎 (搜索 / 标签过滤 / Tab切换 / 折叠 / 目录联动 / 主题)
+       ========================================================================== -->
+  <script>
+    (function () {
+      const DATA = window.KB_DATA;
+      const state = {
+        query: "",
+        activeTag: null,
+        allExpanded: true,
+        domainTabs: {} // { bonds: 'all' | 'rules' | 'strategy' | 'risk' }
+      };
+
+      // 工具：转义正则
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      // 工具：根据标签文本分配色彩类
+      function getTagClass(tag) {
+        if (tag.includes("红线")) return "tag-red";
+        if (tag.includes("新规")) return "tag-amber";
+        if (tag.includes("公式")) return "tag-purple";
+        if (tag.includes("跨境") || tag.includes("SAFE")) return "tag-teal";
+        if (["PBOC", "CFETS", "CCDC", "CSRC/SAC", "沪深交易所"].includes(tag)) return "tag-blue";
+        return "tag-neutral";
+      }
+
+      // 工具：搜索关键词高亮（安全避免破坏 HTML 标签）
+      function highlightHtml(htmlStr, query) {
+        if (!query) return htmlStr;
+        const re = new RegExp("(" + escapeRegExp(query) + ")", "gi");
+        return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
+          if (tag) return tag;
+          return text.replace(re, '<mark class="hl">$1</mark>');
+        });
+      }
+
+      // 1. 渲染横向对比矩阵
+      function renderComparisonMatrix() {
+        const m = DATA.comparisonMatrix;
+        let html = "<table><thead><tr>";
+        m.headers.forEach(h => { html += `<th>${h}</th>`; });
+        html += "</tr></thead><tbody>";
+        m.rows.forEach(r => {
+          html += `<tr>
+            <td style="white-space:nowrap;">
+              <a href="#${r.domainId}" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--text-primary);">
+                <span class="nav-dot" style="background:${r.color}"></span>${r.name}
+              </a>
+            </td>`;
+          r.cells.forEach(c => { html += `<td>${c}</td>`; });
+          html += "</tr>";
+        });
+        html += "</tbody></table>";
+        document.getElementById("comparisonMatrixContainer").innerHTML = html;
+      }
+
+      // 2. 渲染监管与基础设施网格
+      function renderRegulators() {
+        const container = document.getElementById("regulatorsGrid");
+        const q = state.query.trim().toLowerCase();
+        const tag = state.activeTag;
+
+        const filtered = DATA.regulators.filter(r => {
+          const text = `${r.abbr} ${r.name} ${r.role} ${r.highlights} ${(r.tags || []).join(" ")}`.toLowerCase();
+          const matchQ = !q || text.includes(q);
+          const matchT = !tag || (r.tags && r.tags.includes(tag));
+          return matchQ && matchT;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div style="grid-column:1/-1;padding:16px;color:var(--text-muted);font-size:13px;background:var(--bg-surface);border:1px dashed var(--border);border-radius:10px;">当前筛选条件下无匹配的监管机构条目。</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(r => `
+          <div class="reg-card">
+            <div class="reg-card-top">
+              <div>
+                <div class="reg-name">${highlightHtml(r.name, state.query)} <span class="tag tag-neutral" style="margin-left:4px;">${r.abbr}</span></div>
+                <div class="reg-role">${highlightHtml(r.role, state.query)}</div>
+              </div>
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="btn" style="height:28px;padding:0 9px;font-size:11.5px;">官网 ↗</a>
+            </div>
+            <div class="reg-highlights">${highlightHtml(r.highlights, state.query)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:4px;">
+              ${(r.tags || []).map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join("")}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // 3. 渲染左侧五大领域导航与快捷标签
+      function renderSidebarNav() {
+        const navList = document.getElementById("domainNavList");
+        navList.innerHTML = DATA.domains.map(d => {
+          const totalItems = d.pillars.rules.length + d.pillars.strategy.length + d.pillars.risk.length;
+          return `
+            <div>
+              <a class="nav-item" href="#${d.id}" data-section="${d.id}">
+                <span class="nav-item-left">
+                  <span class="nav-dot" style="background:${d.color}"></span>
+                  <span>${d.code} · ${d.name}</span>
+                </span>
+                <span class="nav-count">${totalItems}</span>
+              </a>
+              <div class="nav-sublist">
+                <a class="nav-subitem" href="#${d.id}" onclick="window.__switchDomainTab('${d.id}','rules')">交易业务规则（${d.pillars.rules.length}）</a>
+                <a class="nav-subitem" href="#${d.id}" onclick="window.__switchDomainTab('${d.id}','strategy')">核心策略逻辑（${d.pillars.strategy.length}）</a>
+                <a class="nav-subitem" href="#${d.id}" onclick="window.__switchDomainTab('${d.id}','risk')">风控与合规要求（${d.pillars.risk.length}）</a>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const chips = document.getElementById("filterChips");
+        chips.innerHTML = DATA.quickFilterTags.map(t =>
+          `<button class="chip ${state.activeTag === t ? "active" : ""}" data-tag="${t}">${t}</button>`
+        ).join("");
+
+        chips.querySelectorAll(".chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const clicked = btn.getAttribute("data-tag");
+            state.activeTag = state.activeTag === clicked ? null : clicked;
+            renderAllDynamic();
+          });
+        });
+      }
+
+      // 4. 渲染单张知识卡片
+      function renderCard(item, forceOpen) {
+        const isOpen = forceOpen || state.allExpanded;
+        const tagsHtml = (item.tags || []).map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join("");
+
+        let detailsHtml = "";
+        if (item.details && item.details.length) {
+          detailsHtml = `<ul class="detail-list">${item.details.map(d => `<li>${highlightHtml(d, state.query)}</li>`).join("")}</ul>`;
+        }
+
+        let formulaHtml = "";
+        if (item.formula) {
+          formulaHtml = `
+            <div class="formula-box">
+              <div class="formula-label">${item.formula.label}</div>
+              <div class="formula-math">${item.formula.html}</div>
+            </div>`;
+        }
+
+        let subTableHtml = "";
+        if (item.subTable) {
+          subTableHtml = `
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr>${item.subTable.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+                <tbody>
+                  ${item.subTable.rows.map(row => `<tr>${row.map(cell => `<td>${highlightHtml(cell, state.query)}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        let calloutHtml = "";
+        if (item.callout) {
+          calloutHtml = `
+            <div class="callout callout-${item.callout.type || "blue"}">
+              <div class="callout-title">${item.callout.title}</div>
+              <div>${highlightHtml(item.callout.text, state.query)}</div>
+            </div>`;
+        }
+
+        let footerHtml = "";
+        if ((item.sources && item.sources.length) || item.updated) {
+          const srcLinks = (item.sources || []).map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.name} ↗</a>`).join(" · ");
+          footerHtml = `
+            <div class="card-footer-meta">
+              <span>${srcLinks ? "权威参考：" + srcLinks : ""}</span>
+              <span>${item.updated ? "规则校准：" + item.updated : ""}</span>
+            </div>`;
+        }
+
+        return `
+          <article class="kb-card ${isOpen ? "open" : ""}" id="${item.id}">
+            <div class="kb-card-head" onclick="this.parentElement.classList.toggle('open')">
+              <div class="kb-card-head-main">
+                <div class="kb-card-title-row">
+                  <span class="kb-card-title">${highlightHtml(item.title, state.query)}</span>
+                  ${tagsHtml}
+                </div>
+                <div class="kb-card-summary">${highlightHtml(item.summary, state.query)}</div>
+              </div>
+              <span class="kb-card-chevron" aria-hidden="true">▾</span>
+            </div>
+            <div class="kb-card-body">
+              ${detailsHtml}
+              ${formulaHtml}
+              ${subTableHtml}
+              ${calloutHtml}
+              ${footerHtml}
+            </div>
+          </article>
+        `;
+      }
+
+      // 5. 匹配过滤判断
+      function matchesItem(item, q, tag) {
+        if (tag && (!item.tags || !item.tags.includes(tag))) return false;
+        if (!q) return true;
+        const blob = [
+          item.title,
+          item.summary,
+          (item.tags || []).join(" "),
+          (item.details || []).join(" "),
+          item.formula ? item.formula.label : "",
+          item.callout ? item.callout.title + " " + item.callout.text : "",
+          item.subTable ? item.subTable.rows.flat().join(" ") : ""
+        ].join(" ").replace(/<[^>]+>/g, " ").toLowerCase();
+        return blob.includes(q);
+      }
+
+      // 6. 渲染五大核心领域
+      function renderDomains() {
+        const container = document.getElementById("domainsContainer");
+        const q = state.query.trim().toLowerCase();
+        const tag = state.activeTag;
+        let totalMatchedCards = 0;
+
+        const pillarMeta = [
+          { key: "rules", label: "一、交易业务规则与中国市场现状", cls: "pillar-rules" },
+          { key: "strategy", label: "二、核心策略逻辑", cls: "pillar-strategy" },
+          { key: "risk", label: "三、风控与合规要求", cls: "pillar-risk" }
+        ];
+
+        const html = DATA.domains.map(d => {
+          const activeTab = state.domainTabs[d.id] || "all";
+          const filteredByPillar = {};
+          let domainMatches = 0;
+
+          pillarMeta.forEach(p => {
+            const list = d.pillars[p.key].filter(item => matchesItem(item, q, tag));
+            filteredByPillar[p.key] = list;
+            domainMatches += list.length;
+          });
+
+          totalMatchedCards += domainMatches;
+
+          if ((q || tag) && domainMatches === 0) {
+            return "";
+          }
+
+          const pillarsHtml = pillarMeta.map(p => {
+            if (activeTab !== "all" && activeTab !== p.key) return "";
+            const items = filteredByPillar[p.key];
+            if (!items.length) return "";
+            return `
+              <div class="pillar-block" id="${d.id}-${p.key}">
+                <h3 class="pillar-header ${p.cls}">${p.label} <span style="font-size:12px;font-weight:500;color:var(--text-muted);">(${items.length})</span></h3>
+                <div class="card-grid">
+                  ${items.map(item => renderCard(item, Boolean(q || tag))).join("")}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <section class="section" id="${d.id}">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <h2>
+                    <span class="domain-pill" style="background:${d.color}">场景 ${d.code}</span>
+                    <span>${d.name}</span>
+                    <span style="font-size:13px;font-weight:500;color:var(--text-muted);">${d.enName}</span>
+                  </h2>
+                  <div class="section-subtitle">${d.tagline}</div>
+                </div>
+              </div>
+
+              <div class="domain-toolbar">
+                <div class="tabs" role="tablist">
+                  <button class="tab-btn ${activeTab === "all" ? "active" : ""}" onclick="window.__switchDomainTab('${d.id}','all')">全部视图 (${domainMatches})</button>
+                  <button class="tab-btn ${activeTab === "rules" ? "active" : ""}" onclick="window.__switchDomainTab('${d.id}','rules')">业务规则 (${filteredByPillar.rules.length})</button>
+                  <button class="tab-btn ${activeTab === "strategy" ? "active" : ""}" onclick="window.__switchDomainTab('${d.id}','strategy')">策略逻辑 (${filteredByPillar.strategy.length})</button>
+                  <button class="tab-btn ${activeTab === "risk" ? "active" : ""}" onclick="window.__switchDomainTab('${d.id}','risk')">风控要求 (${filteredByPillar.risk.length})</button>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn" style="height:29px;font-size:12px;" onclick="window.__toggleSectionCards('${d.id}', true)">展开本节</button>
+                  <button class="btn" style="height:29px;font-size:12px;" onclick="window.__toggleSectionCards('${d.id}', false)">折叠本节</button>
+                </div>
+              </div>
+
+              ${pillarsHtml || '<div style="padding:14px;color:var(--text-muted);font-size:13px;">该子视图下暂无匹配条目，可切换至“全部视图”。</div>'}
+            </section>
+          `;
+        }).join("");
+
+        container.innerHTML = html;
+
+        // 更新搜索统计与空状态
+        const statsEl = document.getElementById("searchStats");
+        const emptyEl = document.getElementById("emptyState");
+        if (q || tag) {
+          statsEl.textContent = `${totalMatchedCards} 条匹配`;
+          emptyEl.classList.toggle("visible", totalMatchedCards === 0);
+        } else {
+          statsEl.textContent = "";
+          emptyEl.classList.remove("visible");
+        }
+      }
+
+      // 7. 渲染全生命周期风控闭环与优先级
+      function renderRiskLifecycle() {
+        document.getElementById("lifecycleGrid").innerHTML = DATA.riskLifecycle.map(col => `
+          <div class="lifecycle-col ${col.phaseClass}">
+            <span class="tag tag-neutral" style="margin-bottom:8px;">${col.badge}</span>
+            <h3>${col.title}</h3>
+            <div class="goal">${col.goal}</div>
+            <ul class="detail-list" style="margin-top:0;">
+              ${col.items.map(i => `<li>${highlightHtml(i, state.query)}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("");
+
+        document.getElementById("implementationPriorities").innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+            ${DATA.implementationPriorities.map(p => `
+              <div style="padding:12px 14px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;">
+                <div style="font-size:11.5px;font-weight:800;color:var(--brand);margin-bottom:4px;">PRIORITY ${p.step}</div>
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:5px;color:var(--text-primary);">${p.title}</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);">${p.desc}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      // 8. 渲染权威参考索引表
+      function renderReferences() {
+        let html = "<table><thead><tr><th style='width:220px;'>权威机构 / 基础设施</th><th style='width:230px;'>官方网站</th><th>关联核心法规与制度抓手（2024–2026）</th></tr></thead><tbody>";
+        DATA.referencesIndex.forEach(r => {
+          html += `<tr>
+            <td style="font-weight:700;color:var(--text-primary);">${r.org}</td>
+            <td><a href="${r.url}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:12px;word-break:break-all;">${r.url} ↗</a></td>
+            <td>${highlightHtml(r.circulars, state.query)}</td>
+          </tr>`;
+        });
+        html += "</tbody></table>";
+        document.getElementById("referencesTableContainer").innerHTML = html;
+      }
+
+      // 9. 渲染右侧目录 TOC
+      function renderTOC() {
+        const items = [
+          { id: "overview", label: "全景架构与对比矩阵" },
+          { id: "regulators", label: "监管与基础设施映射" },
+          ...DATA.domains.map(d => ({ id: d.id, label: `${d.code} · ${d.name}` })),
+          { id: "risk-lifecycle", label: "全生命周期风控闭环" },
+          { id: "references", label: "权威官网与法规索引" }
+        ];
+        document.getElementById("tocList").innerHTML = items.map(i =>
+          `<li><a class="toc-link" href="#${i.id}" data-toc="${i.id}">${i.label}</a></li>`
+        ).join("");
+      }
+
+      // 统一重渲染动态区
+      function renderAllDynamic() {
+        renderSidebarNav();
+        renderRegulators();
+        renderDomains();
+        renderRiskLifecycle();
+        renderReferences();
+        if (typeof syncActiveSection === "function") syncActiveSection();
+      }
+
+      // 全局交互钩子
+      window.__switchDomainTab = function (domainId, tabKey) {
+        state.domainTabs[domainId] = tabKey;
+        renderDomains();
+      };
+
+      window.__toggleSectionCards = function (sectionId, open) {
+        const sec = document.getElementById(sectionId);
+        if (!sec) return;
+        sec.querySelectorAll(".kb-card").forEach(c => c.classList.toggle("open", open));
+      };
+
+      // 初始化
+      renderComparisonMatrix();
+      renderTOC();
+      renderAllDynamic();
+
+      // 搜索框事件
+      const searchInput = document.getElementById("globalSearch");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const searchKbd = document.getElementById("searchKbd");
+
+      searchInput.addEventListener("input", e => {
+        state.query = e.target.value;
+        const hasVal = Boolean(state.query.trim());
+        clearBtn.classList.toggle("visible", hasVal);
+        searchKbd.style.display = hasVal ? "none" : "inline-block";
+        renderAllDynamic();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.query = "";
+        clearBtn.classList.remove("visible");
+        searchKbd.style.display = "inline-block";
+        renderAllDynamic();
+        searchInput.focus();
+      });
+
+      document.getElementById("resetFilterBtn").addEventListener("click", () => {
+        state.activeTag = null;
+        state.query = "";
+        searchInput.value = "";
+        clearBtn.classList.remove("visible");
+        searchKbd.style.display = "inline-block";
+        renderAllDynamic();
+      });
+
+      // 快捷键 '/' 聚焦搜索，'Escape' 清空/关闭弹窗
+      document.addEventListener("keydown", e => {
+        if (e.key === "/" && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === "Escape") {
+          document.getElementById("extModal").classList.remove("open");
+          if (document.activeElement === searchInput) searchInput.blur();
+        }
+      });
+
+      // 全部展开/折叠
+      const toggleAllBtn = document.getElementById("toggleAllCardsBtn");
+      toggleAllBtn.addEventListener("click", () => {
+        state.allExpanded = !state.allExpanded;
+        toggleAllBtn.textContent = state.allExpanded ? "全部折叠" : "全部展开";
+        document.querySelectorAll(".kb-card").forEach(c => c.classList.toggle("open", state.allExpanded));
+      });
+
+      // 深浅色主题切换
+      const themeBtn = document.getElementById("themeToggleBtn");
+      themeBtn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        themeBtn.textContent = next === "dark" ? "☀️ 浅色" : "🌙 深色";
+      });
+
+      // 扩展指南弹窗
+      const extModal = document.getElementById("extModal");
+      document.getElementById("extGuideBtn").addEventListener("click", () => extModal.classList.add("open"));
+      document.getElementById("closeExtModalBtn").addEventListener("click", () => extModal.classList.remove("open"));
+      extModal.addEventListener("click", e => { if (e.target === extModal) extModal.classList.remove("open"); });
+
+      // 移动端侧边栏开关
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      function closeMobileMenu() {
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+      }
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        backdrop.classList.toggle("open");
+      });
+      backdrop.addEventListener("click", closeMobileMenu);
+      sidebar.addEventListener("click", e => {
+        if (e.target.closest("a")) closeMobileMenu();
+      });
+
+      // 滚动监听：同步高亮左侧导航与右侧 TOC
+      function syncActiveSection() {
+        const sections = Array.from(document.querySelectorAll("section.section"));
+        let currentId = "overview";
+        const offset = 110;
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= offset) currentId = sec.id;
+        }
+        document.querySelectorAll(".sidebar .nav-item").forEach(el => {
+          el.classList.toggle("active", el.getAttribute("data-section") === currentId);
+        });
+        document.querySelectorAll(".toc-link").forEach(el => {
+          el.classList.toggle("active", el.getAttribute("data-toc") === currentId);
+        });
+      }
+      window.addEventListener("scroll", syncActiveSection, { passive: true });
+      syncActiveSection();
+    })();
+  </script>
+</body>
+</html>
